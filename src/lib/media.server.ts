@@ -1,0 +1,56 @@
+import { randomBytes } from "node:crypto";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import sharp from "sharp";
+
+export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+export const MAX_POST_IMAGES = 10;
+
+const FILE_PATTERN = /^[a-f0-9]{32}(-thumb)?\.webp$/;
+
+function uploadsDir() {
+  return process.env.UPLOADS_DIR ?? "data/uploads";
+}
+
+async function write(file: string, data: Buffer) {
+  await mkdir(uploadsDir(), { recursive: true });
+  await writeFile(join(uploadsDir(), file), data);
+}
+
+const newKey = () => randomBytes(16).toString("hex");
+
+// Re-encoding strips EXIF (including GPS) and applies orientation.
+export async function savePostImage(input: Buffer) {
+  const key = newKey();
+  const full = await sharp(input, { animated: true })
+    .rotate()
+    .resize({ width: 1080, withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toBuffer();
+  const thumb = await sharp(input).rotate().resize(200, 200).webp({ quality: 75 }).toBuffer();
+  await write(`${key}.webp`, full);
+  await write(`${key}-thumb.webp`, thumb);
+  return key;
+}
+
+export async function saveAvatar(input: Buffer) {
+  const key = newKey();
+  const avatar = await sharp(input).rotate().resize(320, 320).webp({ quality: 82 }).toBuffer();
+  await write(`${key}.webp`, avatar);
+  return key;
+}
+
+export async function deleteMedia(keys: string[]) {
+  await Promise.all(
+    keys.flatMap((key) =>
+      [`${key}.webp`, `${key}-thumb.webp`].map((file) =>
+        rm(join(uploadsDir(), file), { force: true }),
+      ),
+    ),
+  );
+}
+
+export async function readMedia(file: string) {
+  if (!FILE_PATTERN.test(file)) return null;
+  return readFile(join(uploadsDir(), file)).catch(() => null);
+}
