@@ -14,6 +14,54 @@ vp check          # format, lint, typecheck
 vp test run       # unit tests
 ```
 
-## Deployment
+## Self-hosting
 
-Deployed on Coolify with Railpack (`pnpm build`, `pnpm start`). Mount a volume at `/data` and set `DATABASE_URL=/data/nagi.db`, `UPLOADS_DIR=/data/uploads`, `BETTER_AUTH_URL` and `BETTER_AUTH_SECRET`. Migrations run on startup.
+Nagi is a single Node.js server with an SQLite database and images stored on disk. Everything it persists lives in one directory (`/data` in the Docker image), so a single volume is all you need. Database migrations run automatically on startup.
+
+### Configuration
+
+| Variable             | Required | Description                                                                                                                                                                                     |
+| -------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BETTER_AUTH_URL`    | Yes      | The public URL users reach Nagi at, e.g. `https://nagi.example.com`. Used for auth, email links and share previews.                                                                             |
+| `BETTER_AUTH_SECRET` | Yes      | Random secret for signing sessions. Generate one with `openssl rand -base64 32`.                                                                                                                |
+| `RESEND_API_KEY`     | No       | [Resend](https://resend.com) API key for sending verification and password reset emails. Without it, emails are printed to the server log instead, and you have to hand out the links yourself. |
+| `EMAIL_FROM`         | No       | Sender address, e.g. `Nagi <nagi@example.com>`. Must be on a domain verified in Resend. Defaults to Resend's test sender, which can only deliver to your own Resend account's address.          |
+| `DATABASE_URL`       | No       | Path to the SQLite database file. Defaults to `/data/nagi.db` in Docker and `data/nagi.db` otherwise.                                                                                           |
+| `UPLOADS_DIR`        | No       | Directory for uploaded images. Defaults to `/data/uploads` in Docker and `data/uploads` otherwise.                                                                                              |
+| `PORT`               | No       | Port the server listens on. Defaults to `3000`.                                                                                                                                                 |
+
+New accounts must verify their email before signing in, so set up Resend for anything beyond trying it out.
+
+### Docker
+
+```bash
+docker build -t nagi .
+docker run -d --name nagi --restart unless-stopped \
+  -p 3000:3000 \
+  -v nagi-data:/data \
+  -e BETTER_AUTH_URL=https://nagi.example.com \
+  -e BETTER_AUTH_SECRET="$(openssl rand -base64 32)" \
+  -e RESEND_API_KEY=re_... \
+  -e EMAIL_FROM="Nagi <nagi@example.com>" \
+  nagi
+```
+
+Keep `BETTER_AUTH_SECRET` the same across restarts, or everyone gets signed out. To update, pull the latest code, rebuild the image and recreate the container with the same volume.
+
+### Without Docker
+
+Requires Node.js 22+ and pnpm.
+
+```bash
+pnpm install
+pnpm build
+BETTER_AUTH_URL=https://nagi.example.com BETTER_AUTH_SECRET=... pnpm start
+```
+
+Run it from the repo root, since migrations are read from `drizzle/`.
+
+### HTTPS and backups
+
+Put Nagi behind a reverse proxy that terminates HTTPS (Caddy, nginx, Traefik, ...) and forwards to port 3000. `BETTER_AUTH_URL` must match the public HTTPS URL exactly.
+
+To back up, copy the data directory while the server is stopped, or use `sqlite3 nagi.db ".backup backup.db"` for a live copy of the database alongside the `uploads` directory.

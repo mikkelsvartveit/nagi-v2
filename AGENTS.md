@@ -141,4 +141,4 @@ TanStack Start (React, SSR) on Nitro, Drizzle + SQLite (better-sqlite3), Better 
 
 ## Environment
 
-`DATABASE_URL`, `UPLOADS_DIR`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` (see `.env.example`). Without `RESEND_API_KEY`, emails (verification, password reset) are logged to the console instead of sent. In production both data paths live on the `/data` volume.
+`DATABASE_URL`, `UPLOADS_DIR`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` (see `.env.example`). Without `RESEND_API_KEY`, emails (verification, password reset) are logged to the console instead of sent. In production both data paths live on the `/data` volume. Production (Coolify) builds with Railpack; the `Dockerfile` is for self-hosters, and README.md documents self-hosting, so keep both in sync with env var changes.
