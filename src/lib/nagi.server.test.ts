@@ -212,6 +212,7 @@ describe("sharing", () => {
     const id = post("bob", "hi");
     expect(nagi.getPost(db, "alice", id)).toBeNull();
     const token = nagi.enableSharing(db, "bob", id);
+    expect(token).toMatch(/^[A-Za-z0-9]{16}$/);
     expect(nagi.getSharedPost(db, token)).toMatchObject({ id, caption: "hi", shareToken: null });
   });
 

@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { and, count, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 
@@ -107,11 +107,15 @@ export function getSharedPost(db: DB, token: string) {
   return post ?? null;
 }
 
+const TOKEN_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+// 16 alphanumeric chars ≈ 95 bits, so links can't be guessed.
+const newShareToken = () => Array.from({ length: 16 }, () => TOKEN_CHARS[randomInt(62)]).join("");
+
 /** Returns the post's share token, creating one if sharing was off. Owner only. */
 export function enableSharing(db: DB, viewerId: string, postId: string) {
   const owned = and(eq(posts.id, postId), eq(posts.userId, viewerId));
   db.update(posts)
-    .set({ shareToken: randomBytes(12).toString("base64url") })
+    .set({ shareToken: newShareToken() })
     .where(and(owned, isNull(posts.shareToken)))
     .run();
   const token = db.select({ token: posts.shareToken }).from(posts).where(owned).get()?.token;
