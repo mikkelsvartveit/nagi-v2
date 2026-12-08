@@ -1,8 +1,9 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, EllipsisVertical, Heart, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, EllipsisVertical, Heart, Share, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { Avatar } from "#/components/avatar";
+import { SharePostDialog } from "#/components/share-post-dialog";
 import * as AlertDialog from "#/components/ui/alert-dialog";
 import * as DropdownMenu from "#/components/ui/dropdown-menu";
 import { mediaUrl } from "#/lib/media";
@@ -10,9 +11,11 @@ import { deletePost, setLike } from "#/lib/nagi.functions";
 import type { PostView } from "#/lib/types";
 import { cn, formatDate } from "#/lib/utils";
 
-export function Post({ post, viewerId }: { post: PostView; viewerId: string }) {
+/** Without a viewer, the post renders read-only for a public share link. */
+export function Post({ post, viewerId }: { post: PostView; viewerId?: string }) {
   const router = useRouter();
   const isOwner = post.user.id === viewerId;
+  const [shareOpen, setShareOpen] = useState(false);
 
   const [liked, setLiked] = useState(post.liked);
   const [likeLoading, setLikeLoading] = useState(false);
@@ -40,6 +43,7 @@ export function Post({ post, viewerId }: { post: PostView; viewerId: string }) {
   }
 
   function handleDoubleClick() {
+    if (!viewerId) return;
     if (!liked) void toggleLike();
     setShowHeart(true);
     setTimeout(() => setShowHeart(false), 800);
@@ -83,13 +87,17 @@ export function Post({ post, viewerId }: { post: PostView; viewerId: string }) {
       <div className="flex items-center gap-3">
         <Avatar user={post.user} className="h-9 w-9" iconClassName="h-4 w-4" />
         <div className="min-w-0 flex-1">
-          <Link
-            to="/u/$username"
-            params={{ username: post.user.username }}
-            className="block truncate text-sm font-semibold hover:underline"
-          >
-            {post.user.username}
-          </Link>
+          {viewerId ? (
+            <Link
+              to="/u/$username"
+              params={{ username: post.user.username }}
+              className="block truncate text-sm font-semibold hover:underline"
+            >
+              {post.user.username}
+            </Link>
+          ) : (
+            <p className="truncate text-sm font-semibold">{post.user.username}</p>
+          )}
           {post.location && (
             <p className="text-muted-foreground truncate text-xs">{post.location}</p>
           )}
@@ -191,23 +199,34 @@ export function Post({ post, viewerId }: { post: PostView; viewerId: string }) {
         )}
       </div>
 
-      <div className="mb-2 flex items-center">
-        <button
-          onClick={toggleLike}
-          className="group -ml-1 flex items-center px-1 transition-transform active:scale-90"
-          aria-label={liked ? "Unlike" : "Like"}
-          disabled={likeLoading}
-        >
-          <Heart
-            className={cn(
-              "h-6 w-6 transition-colors",
-              liked
-                ? "fill-red-500 text-red-500"
-                : "text-muted-foreground group-hover:text-foreground",
-            )}
-          />
-        </button>
-      </div>
+      {viewerId && (
+        <div className="mb-2 flex items-center gap-3">
+          <button
+            onClick={toggleLike}
+            className="group -ml-1 flex items-center px-1 transition-transform active:scale-90"
+            aria-label={liked ? "Unlike" : "Like"}
+            disabled={likeLoading}
+          >
+            <Heart
+              className={cn(
+                "h-6 w-6 transition-colors",
+                liked
+                  ? "fill-red-500 text-red-500"
+                  : "text-muted-foreground group-hover:text-foreground",
+              )}
+            />
+          </button>
+          {isOwner && (
+            <button
+              onClick={() => setShareOpen(true)}
+              className="text-muted-foreground hover:text-foreground px-1 transition-transform active:scale-90"
+              aria-label="Share post"
+            >
+              <Share className="h-6 w-6" />
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="space-y-1">
         {post.caption && <p>{post.caption}</p>}
@@ -215,6 +234,8 @@ export function Post({ post, viewerId }: { post: PostView; viewerId: string }) {
           {formatDate(post.createdAt, { year: "numeric", month: "long", day: "numeric" })}
         </p>
       </div>
+
+      {isOwner && <SharePostDialog post={post} open={shareOpen} onOpenChange={setShareOpen} />}
 
       <AlertDialog.AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialog.AlertDialogContent>

@@ -20,6 +20,8 @@ import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
 import { Route as ApiPostsRouteImport } from './routes/api/posts'
 import { Route as MediaSplatRouteImport } from './routes/media/$'
+import { Route as OgTokenRouteImport } from './routes/og.$token'
+import { Route as STokenRouteImport } from './routes/s.$token'
 import { Route as AppPostIdRouteImport } from './routes/_app/post.$id'
 import { Route as AppProfileIndexRouteImport } from './routes/_app/profile/index'
 import { Route as AppProfileFollowersRouteImport } from './routes/_app/profile/followers'
@@ -81,6 +83,16 @@ const MediaSplatRoute = MediaSplatRouteImport.update({
   path: '/media/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OgTokenRoute = OgTokenRouteImport.update({
+  id: '/og/$token',
+  path: '/og/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const STokenRoute = STokenRouteImport.update({
+  id: '/s/$token',
+  path: '/s/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppPostIdRoute = AppPostIdRouteImport.update({
   id: '/post/$id',
   path: '/post/$id',
@@ -123,6 +135,8 @@ export interface FileRoutesByFullPath {
   '/api/avatar': typeof ApiAvatarRoute
   '/api/posts': typeof ApiPostsRoute
   '/media/$': typeof MediaSplatRoute
+  '/og/$token': typeof OgTokenRoute
+  '/s/$token': typeof STokenRoute
   '/post/$id': typeof AppPostIdRoute
   '/profile/followers': typeof AppProfileFollowersRoute
   '/profile/following': typeof AppProfileFollowingRoute
@@ -141,6 +155,8 @@ export interface FileRoutesByTo {
   '/api/avatar': typeof ApiAvatarRoute
   '/api/posts': typeof ApiPostsRoute
   '/media/$': typeof MediaSplatRoute
+  '/og/$token': typeof OgTokenRoute
+  '/s/$token': typeof STokenRoute
   '/post/$id': typeof AppPostIdRoute
   '/profile/followers': typeof AppProfileFollowersRoute
   '/profile/following': typeof AppProfileFollowingRoute
@@ -161,6 +177,8 @@ export interface FileRoutesById {
   '/api/avatar': typeof ApiAvatarRoute
   '/api/posts': typeof ApiPostsRoute
   '/media/$': typeof MediaSplatRoute
+  '/og/$token': typeof OgTokenRoute
+  '/s/$token': typeof STokenRoute
   '/_app/post/$id': typeof AppPostIdRoute
   '/_app/profile/followers': typeof AppProfileFollowersRoute
   '/_app/profile/following': typeof AppProfileFollowingRoute
@@ -181,6 +199,8 @@ export interface FileRouteTypes {
     | '/api/avatar'
     | '/api/posts'
     | '/media/$'
+    | '/og/$token'
+    | '/s/$token'
     | '/post/$id'
     | '/profile/followers'
     | '/profile/following'
@@ -199,6 +219,8 @@ export interface FileRouteTypes {
     | '/api/avatar'
     | '/api/posts'
     | '/media/$'
+    | '/og/$token'
+    | '/s/$token'
     | '/post/$id'
     | '/profile/followers'
     | '/profile/following'
@@ -218,6 +240,8 @@ export interface FileRouteTypes {
     | '/api/avatar'
     | '/api/posts'
     | '/media/$'
+    | '/og/$token'
+    | '/s/$token'
     | '/_app/post/$id'
     | '/_app/profile/followers'
     | '/_app/profile/following'
@@ -234,6 +258,8 @@ export interface RootRouteChildren {
   ApiAvatarRoute: typeof ApiAvatarRoute
   ApiPostsRoute: typeof ApiPostsRoute
   MediaSplatRoute: typeof MediaSplatRoute
+  OgTokenRoute: typeof OgTokenRoute
+  STokenRoute: typeof STokenRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -316,6 +342,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MediaSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/og/$token': {
+      id: '/og/$token'
+      path: '/og/$token'
+      fullPath: '/og/$token'
+      preLoaderRoute: typeof OgTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$token': {
+      id: '/s/$token'
+      path: '/s/$token'
+      fullPath: '/s/$token'
+      preLoaderRoute: typeof STokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/post/$id': {
       id: '/_app/post/$id'
       path: '/post/$id'
@@ -395,6 +435,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAvatarRoute: ApiAvatarRoute,
   ApiPostsRoute: ApiPostsRoute,
   MediaSplatRoute: MediaSplatRoute,
+  OgTokenRoute: OgTokenRoute,
+  STokenRoute: STokenRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

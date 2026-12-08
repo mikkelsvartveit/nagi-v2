@@ -3,3 +3,6 @@
 export function mediaUrl(key: string, variant: "full" | "thumb" = "full") {
   return `/media/${key}${variant === "thumb" ? "-thumb" : ""}`;
 }
+
+// Link preview image size; 1.91:1 is what iMessage, WhatsApp etc. render as a large card.
+export const SHARE_IMAGE = { width: 1200, height: 630 };
