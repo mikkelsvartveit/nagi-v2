@@ -130,7 +130,7 @@ TanStack Start (React, SSR) on Nitro, Drizzle + SQLite (better-sqlite3), Better 
 - `src/lib/nagi.functions.ts` – server functions wrapping the domain logic with the session user.
 - `src/routes/api/posts.ts`, `src/routes/api/avatar.ts` – multipart uploads (XHR for progress). `src/routes/media/$.ts` serves processed images.
 - `src/lib/auth.ts` – Better Auth config. When email is configured, sign-in requires a verified email and password reset is available; links are sent via Resend (`src/lib/email.server.ts`).
-- `src/lib/post-email.server.ts` – after a post is created, emails accepted followers with a verified email who haven't turned off `emailNewPosts` (profile setting, on by default).
+- `src/lib/post-email.server.ts` – after a post is created, emails accepted followers who haven't turned off `emailNewPosts` (profile setting, on by default).
 - `src/lib/media.server.ts` – images are re-encoded to WebP (EXIF stripped) and stored under `UPLOADS_DIR` by random key; the DB stores keys, `mediaUrl()` builds URLs.
 - `src/lib/password.ts` – verifies Better Auth's scrypt hashes plus bcrypt hashes of accounts imported from the legacy PocketBase app.
 - Client components import types from `src/lib/types.ts`, never from `*.server.ts`.

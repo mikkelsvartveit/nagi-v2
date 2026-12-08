@@ -1,6 +1,5 @@
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { beforeEach, describe, expect, test } from "vite-plus/test";
 
@@ -238,13 +237,7 @@ describe("sharing", () => {
 });
 
 describe("new post emails", () => {
-  const verify = (...ids: string[]) =>
-    ids.forEach((id) =>
-      db.update(schema.user).set({ emailVerified: true }).where(eq(schema.user.id, id)).run(),
-    );
-
-  test("go to verified, accepted followers who haven't opted out", () => {
-    verify("alice", "bob", "carol");
+  test("go to accepted followers who haven't opted out", () => {
     nagi.followUser(db, "alice", "carol");
     nagi.followUser(db, "bob", "carol");
     expect(nagi.listNewPostRecipients(db, "carol").sort()).toEqual([
@@ -257,11 +250,8 @@ describe("new post emails", () => {
     expect(nagi.listNewPostRecipients(db, "carol")).toEqual(["alice@example.com"]);
   });
 
-  test("skip pending requests and unverified emails", () => {
-    verify("alice");
+  test("skip pending follow requests", () => {
     nagi.followUser(db, "alice", "bob");
-    nagi.followUser(db, "bob", "carol");
     expect(nagi.listNewPostRecipients(db, "bob")).toEqual([]);
-    expect(nagi.listNewPostRecipients(db, "carol")).toEqual([]);
   });
 });
