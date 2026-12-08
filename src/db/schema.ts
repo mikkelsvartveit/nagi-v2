@@ -1,6 +1,8 @@
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 
+import type { PostImage } from "../lib/types.ts";
+
 const now = sql`(cast(unixepoch('subsecond') * 1000 as integer))`;
 
 export const user = sqliteTable("user", {
@@ -87,8 +89,8 @@ export const posts = sqliteTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    // Ordered media keys.
-    images: text("images", { mode: "json" }).$type<string[]>().notNull(),
+    // Ordered media keys with dimensions.
+    images: text("images", { mode: "json" }).$type<PostImage[]>().notNull(),
     caption: text("caption").default("").notNull(),
     location: text("location").default("").notNull(),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),

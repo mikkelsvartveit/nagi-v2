@@ -19,7 +19,6 @@ export function Post({ post, viewerId }: { post: PostView; viewerId: string }) {
   const [showHeart, setShowHeart] = useState(false);
 
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [containerHeight, setContainerHeight] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -63,13 +62,8 @@ export function Post({ post, viewerId }: { post: PostView; viewerId: string }) {
     }
   }
 
-  // Size the carousel to the tallest image so slides don't jump.
-  function handleImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
-    const img = e.currentTarget;
-    const width = img.parentElement?.clientWidth ?? 0;
-    const height = width / (img.naturalWidth / img.naturalHeight);
-    setContainerHeight((h) => Math.max(h, height));
-  }
+  // Size the carousel to the tallest image up front so nothing shifts as images load.
+  const tallestRatio = Math.max(...post.images.map((i) => (i.width ? i.height / i.width : 1)));
 
   function handleScroll() {
     const el = carouselRef.current;
@@ -135,19 +129,20 @@ export function Post({ post, viewerId }: { post: PostView; viewerId: string }) {
           role="button"
           tabIndex={0}
           className="scrollbar-none flex snap-x snap-mandatory overflow-x-auto"
-          style={{ height: containerHeight > 0 ? `${containerHeight}px` : "auto" }}
+          style={{ aspectRatio: `1 / ${tallestRatio}` }}
         >
           {post.images.map((image, index) => (
             <div
-              key={image}
+              key={image.key}
               className="bg-muted flex w-full shrink-0 snap-center items-center justify-center"
             >
               <img
-                src={mediaUrl(image)}
+                src={mediaUrl(image.key)}
+                width={image.width || undefined}
+                height={image.height || undefined}
                 alt={post.caption || `Post image ${index + 1}`}
                 className="max-h-full max-w-full object-contain select-none"
                 draggable={false}
-                onLoad={handleImageLoad}
               />
             </div>
           ))}
@@ -182,7 +177,7 @@ export function Post({ post, viewerId }: { post: PostView; viewerId: string }) {
             <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
               {post.images.map((image, index) => (
                 <button
-                  key={image}
+                  key={image.key}
                   onClick={() => scrollToIndex(index)}
                   aria-label={`Go to image ${index + 1}`}
                   className={cn(

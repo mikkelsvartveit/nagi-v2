@@ -104,7 +104,7 @@ function Activity() {
           >
             {l.post.images[0] ? (
               <img
-                src={mediaUrl(l.post.images[0], "thumb")}
+                src={mediaUrl(l.post.images[0].key, "thumb")}
                 alt="Post"
                 className="h-full w-full object-cover"
               />

@@ -4,7 +4,7 @@ import type { SQL } from "drizzle-orm";
 
 import type { DB } from "#/db";
 import { follows, likes, posts, user } from "#/db/schema";
-import type { PostView, UserSummary } from "#/lib/types";
+import type { PostImage, PostView, UserSummary } from "#/lib/types";
 
 export type { PostView, UserSummary };
 
@@ -322,7 +322,7 @@ export function setLike(db: DB, viewerId: string, postId: string, liked: boolean
 export function createPost(
   db: DB,
   userId: string,
-  input: { images: string[]; caption: string; location: string },
+  input: { images: PostImage[]; caption: string; location: string },
 ) {
   if (input.images.length === 0) throw new UserError("At least one image is required");
   const id = randomUUID();
@@ -339,7 +339,7 @@ export function deletePost(db: DB, viewerId: string, postId: string) {
     .where(and(eq(posts.id, postId), eq(posts.userId, viewerId)))
     .returning({ images: posts.images })
     .get();
-  return post?.images ?? null;
+  return post?.images.map((i) => i.key) ?? null;
 }
 
 export function searchUsers(db: DB, query: string) {

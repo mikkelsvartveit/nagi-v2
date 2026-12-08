@@ -30,7 +30,11 @@ beforeEach(() => {
 });
 
 const post = (userId: string, caption = "") =>
-  nagi.createPost(db, userId, { images: ["k"], caption, location: "" });
+  nagi.createPost(db, userId, {
+    images: [{ key: "k", width: 1, height: 1 }],
+    caption,
+    location: "",
+  });
 
 describe("follows", () => {
   test("following a private user creates a pending request", () => {

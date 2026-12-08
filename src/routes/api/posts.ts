@@ -4,6 +4,7 @@ import { db } from "#/db";
 import { MAX_POST_IMAGES, deleteMedia, savePostImage } from "#/lib/media.server";
 import { LIMITS, UserError, createPost, parseText } from "#/lib/nagi.server";
 import { badRequest, getImageFiles, requireRequestUserId } from "#/lib/uploads.server";
+import type { PostImage } from "#/lib/types";
 
 // Multipart endpoint (rather than a server function) so the client can report upload progress.
 export const Route = createFileRoute("/api/posts")({
@@ -30,13 +31,13 @@ export const Route = createFileRoute("/api/posts")({
           throw error;
         }
 
-        const images: string[] = [];
+        const images: PostImage[] = [];
         try {
           for (const file of files) {
             images.push(await savePostImage(Buffer.from(await file.arrayBuffer())));
           }
         } catch {
-          await deleteMedia(images);
+          await deleteMedia(images.map((i) => i.key));
           return badRequest("One of the images couldn't be processed. Try a JPEG or PNG.");
         }
 

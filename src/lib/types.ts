@@ -7,9 +7,12 @@ export type UserSummary = {
   bio: string;
 };
 
+// Media key plus the full-size image's pixel dimensions, so layout can be reserved before load.
+export type PostImage = { key: string; width: number; height: number };
+
 export type PostView = {
   id: string;
-  images: string[];
+  images: PostImage[];
   caption: string;
   location: string;
   createdAt: Date;

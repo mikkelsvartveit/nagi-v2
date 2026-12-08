@@ -12,6 +12,7 @@ import { inArray } from "drizzle-orm";
 import { db } from "../src/db/index.ts";
 import { account, follows, likes, posts, user } from "../src/db/schema.ts";
 import { saveAvatar, savePostImage } from "../src/lib/media.server.ts";
+import type { PostImage } from "../src/lib/types.ts";
 
 const pbDir = process.argv[2];
 if (!pbDir) {
@@ -148,7 +149,7 @@ for (const p of pbPosts) {
     stats.skipped++;
     continue;
   }
-  const images: string[] = [];
+  const images: PostImage[] = [];
   for (const name of JSON.parse(p.images) as string[]) {
     const file = await readFileOrWarn(join(pbDir, "storage", postsCollection, p.id, name));
     if (!file) continue;
