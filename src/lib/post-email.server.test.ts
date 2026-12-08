@@ -23,6 +23,15 @@ describe("newPostEmail", () => {
     expect(multi.html).toContain("+2 more photos");
   });
 
+  test("previews the caption and location in the inbox", () => {
+    const preheader = (post: { caption: string; location: string }) =>
+      newPostEmail({ ...base, post: { ...base.post, ...post, images: [img] } }).html.match(
+        /<div style="display:none[^>]*>(.*?)&#847;/,
+      )?.[1];
+    expect(preheader({ caption: "Sunset", location: "Oslo" })).toBe("“Sunset” · 📍 Oslo");
+    expect(preheader({ caption: "", location: "" })).toBe("Tap to see the post on Nagi.");
+  });
+
   test("links to the post and escapes user content", () => {
     const { html, text } = newPostEmail({
       ...base,

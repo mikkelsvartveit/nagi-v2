@@ -34,6 +34,12 @@ export function newPostEmail({
   const photoHeight = first.width ? Math.round((WIDTH * first.height) / first.width) : WIDTH;
   const date = formatDate(post.createdAt, { year: "numeric", month: "long", day: "numeric" });
   const e = escapeHtml;
+  const preview =
+    [post.caption && `“${post.caption}”`, post.location && `📍 ${post.location}`]
+      .filter(Boolean)
+      .join(" · ") || "Tap to see the post on Nagi.";
+  // Filler stops inbox previews from spilling into the body text after the preheader.
+  const previewFiller = "&#847;&zwnj;&nbsp;".repeat(100);
 
   const avatar = author.image
     ? `<img src="${e(origin + mediaUrl(author.image))}" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border-radius:50%;object-fit:cover">`
@@ -42,7 +48,7 @@ export function newPostEmail({
   const html = `<!doctype html>
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
 <body style="margin:0;padding:0;background:${C.bg};font-family:${FONT};color:${C.fg}">
-<div style="display:none;max-height:0;overflow:hidden">${e(post.caption || subject)}</div>
+<div style="display:none;max-height:0;overflow:hidden">${e(preview)}${previewFiller}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg}"><tr><td align="center" style="padding:24px 12px">
   <table role="presentation" width="${WIDTH}" cellpadding="0" cellspacing="0" style="width:100%;max-width:${WIDTH}px">
     <tr><td style="padding:0 4px 16px">
