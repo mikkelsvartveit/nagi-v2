@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { eq } from "drizzle-orm";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { username } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
@@ -17,6 +18,26 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     password: { verify: verifyPassword },
     requireEmailVerification: true,
+    revokeSessionsOnPasswordReset: true,
+    // The reset link was delivered to the inbox, which proves ownership.
+    onPasswordReset: async ({ user }) => {
+      await db.update(schema.user).set({ emailVerified: true }).where(eq(schema.user.id, user.id));
+    },
+    // Not awaited, so response timing doesn't reveal whether the account exists.
+    sendResetPassword: async ({ user, url }) => {
+      void sendEmail(
+        user.email,
+        "Reset your Nagi password",
+        actionEmail({
+          heading: "Reset your password",
+          body: `Someone asked to reset the password for your Nagi account. Click the button below to choose a new one. The link expires in 1 hour.`,
+          buttonText: "Reset password",
+          url,
+          footer:
+            "If you didn't ask for this, you can ignore this email. Your password won't change.",
+        }),
+      );
+    },
   },
   emailVerification: {
     sendOnSignUp: true,

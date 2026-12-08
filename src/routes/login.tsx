@@ -66,7 +66,18 @@ function Login() {
         />
         <Field
           id="password"
-          label="Password"
+          label={
+            <span className="flex w-full items-center justify-between">
+              Password
+              <Link
+                to="/forgot-password"
+                search={email ? { email } : {}}
+                className="text-muted-foreground text-xs font-normal hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </span>
+          }
           type="password"
           placeholder="Enter your password"
           autoComplete="current-password"

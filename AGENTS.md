@@ -129,7 +129,7 @@ TanStack Start (React, SSR) on Nitro, Drizzle + SQLite (better-sqlite3), Better 
 - `src/lib/nagi.server.ts` – all domain logic and authorization (who can see/like/follow what), as plain functions taking `db`. Tested in `nagi.server.test.ts`.
 - `src/lib/nagi.functions.ts` – server functions wrapping the domain logic with the session user.
 - `src/routes/api/posts.ts`, `src/routes/api/avatar.ts` – multipart uploads (XHR for progress). `src/routes/media/$.ts` serves processed images.
-- `src/lib/auth.ts` – Better Auth config. Sign-in requires a verified email; verification links are sent via Resend (`src/lib/email.server.ts`).
+- `src/lib/auth.ts` – Better Auth config. Sign-in requires a verified email; verification and password reset links are sent via Resend (`src/lib/email.server.ts`).
 - `src/lib/media.server.ts` – images are re-encoded to WebP (EXIF stripped) and stored under `UPLOADS_DIR` by random key; the DB stores keys, `mediaUrl()` builds URLs.
 - `scripts/import-pocketbase.ts` – one-off import from the legacy PocketBase `pb_data` directory. Imported users keep bcrypt hashes; `src/lib/password.ts` verifies both bcrypt and Better Auth's scrypt.
 - Client components import types from `src/lib/types.ts`, never from `*.server.ts`.
@@ -142,4 +142,4 @@ TanStack Start (React, SSR) on Nitro, Drizzle + SQLite (better-sqlite3), Better 
 
 ## Environment
 
-`DATABASE_URL`, `UPLOADS_DIR`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY` (see `.env.example`). Without `RESEND_API_KEY`, emails are logged to the console instead of sent. In production both data paths live on the `/data` volume.
+`DATABASE_URL`, `UPLOADS_DIR`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY` (see `.env.example`). Without `RESEND_API_KEY`, emails (verification, password reset) are logged to the console instead of sent. In production both data paths live on the `/data` volume.
