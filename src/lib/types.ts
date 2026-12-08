@@ -18,4 +18,6 @@ export type PostView = {
   createdAt: Date;
   user: UserSummary;
   liked: boolean;
+  // Set only for the viewer's own posts that have a share link.
+  shareToken: string | null;
 };

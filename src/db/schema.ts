@@ -93,6 +93,8 @@ export const posts = sqliteTable(
     images: text("images", { mode: "json" }).$type<PostImage[]>().notNull(),
     caption: text("caption").default("").notNull(),
     location: text("location").default("").notNull(),
+    // Unguessable token for the public share link; null when sharing is off.
+    shareToken: text("share_token").unique(),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),
   },
   (t) => [index("posts_user_created_idx").on(t.userId, t.createdAt)],

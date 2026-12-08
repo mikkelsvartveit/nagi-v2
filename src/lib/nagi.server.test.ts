@@ -206,3 +206,31 @@ describe("parseText", () => {
     expect(() => nagi.parseText(3, 3, "Bio")).toThrow(nagi.UserError);
   });
 });
+
+describe("sharing", () => {
+  test("a share link exposes a private post to anyone holding it", () => {
+    const id = post("bob", "hi");
+    expect(nagi.getPost(db, "alice", id)).toBeNull();
+    const token = nagi.enableSharing(db, "bob", id);
+    expect(nagi.getSharedPost(db, token)).toMatchObject({ id, caption: "hi", shareToken: null });
+  });
+
+  test("enabling twice reuses the token; disabling revokes it", () => {
+    const id = post("bob");
+    const token = nagi.enableSharing(db, "bob", id);
+    expect(nagi.enableSharing(db, "bob", id)).toBe(token);
+    nagi.disableSharing(db, "bob", id);
+    expect(nagi.getSharedPost(db, token)).toBeNull();
+    expect(nagi.enableSharing(db, "bob", id)).not.toBe(token);
+  });
+
+  test("only the owner can share, unshare or see the token", () => {
+    const id = post("carol");
+    expect(() => nagi.enableSharing(db, "alice", id)).toThrow(nagi.UserError);
+    const token = nagi.enableSharing(db, "carol", id);
+    nagi.disableSharing(db, "alice", id);
+    expect(nagi.getSharedPost(db, token)).not.toBeNull();
+    expect(nagi.getPost(db, "carol", id)?.shareToken).toBe(token);
+    expect(nagi.getPost(db, "alice", id)?.shareToken).toBeNull();
+  });
+});

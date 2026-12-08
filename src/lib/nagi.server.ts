@@ -1,5 +1,5 @@
-import { randomUUID } from "node:crypto";
-import { and, count, desc, eq, inArray, or, sql } from "drizzle-orm";
+import { randomBytes, randomUUID } from "node:crypto";
+import { and, count, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 
 import type { DB } from "#/db";
@@ -66,6 +66,10 @@ function selectPosts(db: DB, viewerId: string, where: SQL | undefined, limit = L
       location: posts.location,
       createdAt: posts.createdAt,
       user: userColumns,
+      // Only the owner may see the share token.
+      shareToken: sql<
+        string | null
+      >`case when ${posts.userId} = ${viewerId} then ${posts.shareToken} end`,
       liked:
         sql<boolean>`exists(select 1 from ${likes} where ${likes.postId} = ${posts.id} and ${likes.userId} = ${viewerId})`.mapWith(
           Boolean,
@@ -95,6 +99,31 @@ export function getPost(db: DB, viewerId: string, postId: string) {
   const [post] = selectPosts(db, viewerId, eq(posts.id, postId), 1);
   if (!post || !canViewPostsOf(db, viewerId, post.user)) return null;
   return post;
+}
+
+/** A post anyone holding its share link may view, regardless of account privacy. */
+export function getSharedPost(db: DB, token: string) {
+  const [post] = selectPosts(db, "", eq(posts.shareToken, token), 1);
+  return post ?? null;
+}
+
+/** Returns the post's share token, creating one if sharing was off. Owner only. */
+export function enableSharing(db: DB, viewerId: string, postId: string) {
+  const owned = and(eq(posts.id, postId), eq(posts.userId, viewerId));
+  db.update(posts)
+    .set({ shareToken: randomBytes(12).toString("base64url") })
+    .where(and(owned, isNull(posts.shareToken)))
+    .run();
+  const token = db.select({ token: posts.shareToken }).from(posts).where(owned).get()?.token;
+  if (!token) throw new UserError("Post not found");
+  return token;
+}
+
+export function disableSharing(db: DB, viewerId: string, postId: string) {
+  db.update(posts)
+    .set({ shareToken: null })
+    .where(and(eq(posts.id, postId), eq(posts.userId, viewerId)))
+    .run();
 }
 
 export function getProfile(db: DB, viewerId: string, username: string) {
