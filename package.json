@@ -32,7 +32,7 @@
     "drizzle-kit": "^0.31.9",
     "drizzle-orm": "^0.45.1",
     "lucide-react": "^0.577.0",
-    "nitro": "3.0.260610-beta",
+    "nitro": "3.0.261103-rc",
     "radix-ui": "^1.8.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
