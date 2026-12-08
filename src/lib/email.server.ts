@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 
-const FROM = "Nagi <nagi@mikkel.cloud>";
+// Resend only accepts senders on a domain verified in your Resend account.
+const FROM = process.env.EMAIL_FROM ?? "Nagi <onboarding@resend.dev>";
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 function escapeHtml(value: string) {
