@@ -95,7 +95,7 @@ function Profile() {
       >
         <div className="mx-auto flex h-14 max-w-lg items-center justify-between">
           <Link to="/home" className="flex items-center gap-2">
-            <img src="/favicon.png" alt="Nagi logo" className="h-8 w-8" />
+            <img src="/favicon.svg" alt="Nagi logo" className="h-8 w-8" />
             <span className="font-semibold">Nagi</span>
           </Link>
           <div className="text-muted-foreground flex items-center gap-2 [&_button]:p-2 [&_button:hover]:text-foreground [&_svg]:h-5 [&_svg]:w-5">
