@@ -64,7 +64,7 @@ export function SharePostDialog({
 
   return (
     <Dialog.Dialog open={open} onOpenChange={onOpenChange}>
-      <Dialog.DialogContent className="sm:max-w-md">
+      <Dialog.DialogContent className="grid-cols-[minmax(0,1fr)] sm:max-w-md">
         <Dialog.DialogHeader>
           <Dialog.DialogTitle>Share post</Dialog.DialogTitle>
           <Dialog.DialogDescription>
