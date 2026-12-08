@@ -20,17 +20,17 @@ Nagi is a single Node.js server with an SQLite database and images stored on dis
 
 ### Configuration
 
-| Variable             | Required | Description                                                                                                                                                                                     |
-| -------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BETTER_AUTH_URL`    | Yes      | The public URL users reach Nagi at, e.g. `https://nagi.example.com`. Used for auth, email links and share previews.                                                                             |
-| `BETTER_AUTH_SECRET` | Yes      | Random secret for signing sessions. Generate one with `openssl rand -base64 32`.                                                                                                                |
-| `RESEND_API_KEY`     | No       | [Resend](https://resend.com) API key for sending verification and password reset emails. Without it, emails are printed to the server log instead, and you have to hand out the links yourself. |
-| `EMAIL_FROM`         | No       | Sender address, e.g. `Nagi <nagi@example.com>`. Must be on a domain verified in Resend. Defaults to Resend's test sender, which can only deliver to your own Resend account's address.          |
-| `DATABASE_URL`       | No       | Path to the SQLite database file. Defaults to `/data/nagi.db` in Docker and `data/nagi.db` otherwise.                                                                                           |
-| `UPLOADS_DIR`        | No       | Directory for uploaded images. Defaults to `/data/uploads` in Docker and `data/uploads` otherwise.                                                                                              |
-| `PORT`               | No       | Port the server listens on. Defaults to `3000`.                                                                                                                                                 |
+| Variable             | Required | Description                                                                                                                                                                                |
+| -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BETTER_AUTH_URL`    | Yes      | The public URL users reach Nagi at, e.g. `https://nagi.example.com`. Used for auth, email links and share previews.                                                                        |
+| `BETTER_AUTH_SECRET` | Yes      | Random secret for signing sessions. Generate one with `openssl rand -base64 32`.                                                                                                           |
+| `RESEND_API_KEY`     | No       | [Resend](https://resend.com) API key for sending emails. When set, new accounts must verify their email and users can reset forgotten passwords. Without it, both features are turned off. |
+| `EMAIL_FROM`         | No       | Sender address, e.g. `Nagi <nagi@example.com>`. Must be on a domain verified in Resend. Defaults to Resend's test sender, which can only deliver to your own Resend account's address.     |
+| `DATABASE_URL`       | No       | Path to the SQLite database file. Defaults to `/data/nagi.db` in Docker and `data/nagi.db` otherwise.                                                                                      |
+| `UPLOADS_DIR`        | No       | Directory for uploaded images. Defaults to `/data/uploads` in Docker and `data/uploads` otherwise.                                                                                         |
+| `PORT`               | No       | Port the server listens on. Defaults to `3000`.                                                                                                                                            |
 
-New accounts must verify their email before signing in, so set up Resend for anything beyond trying it out.
+Without email, anyone can sign up with any address and there is no way to recover a forgotten password.
 
 ### Docker
 

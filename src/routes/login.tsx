@@ -3,15 +3,18 @@ import { useState } from "react";
 
 import { AuthLayout, Field, FormError, FormNotice, SubmitButton } from "#/components/auth-card";
 import { authClient } from "#/lib/auth-client";
+import { getEmailEnabled } from "#/lib/nagi.functions";
 import { seo } from "#/lib/seo";
 
 export const Route = createFileRoute("/login")({
+  loader: () => getEmailEnabled(),
   head: () => ({ meta: seo("Sign in - Nagi", "Sign in to your Nagi account") }),
   component: Login,
 });
 
 function Login() {
   const router = useRouter();
+  const emailEnabled = Route.useLoaderData();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -69,13 +72,15 @@ function Login() {
           label={
             <span className="flex w-full items-center justify-between">
               Password
-              <Link
-                to="/forgot-password"
-                search={email ? { email } : {}}
-                className="text-muted-foreground text-xs font-normal hover:underline"
-              >
-                Forgot password?
-              </Link>
+              {emailEnabled && (
+                <Link
+                  to="/forgot-password"
+                  search={email ? { email } : {}}
+                  className="text-muted-foreground text-xs font-normal hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              )}
             </span>
           }
           type="password"

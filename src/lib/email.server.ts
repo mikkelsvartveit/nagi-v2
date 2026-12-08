@@ -4,6 +4,9 @@ import { Resend } from "resend";
 const FROM = process.env.EMAIL_FROM ?? "Nagi <onboarding@resend.dev>";
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
+// Without email, sign-up skips verification and password reset is unavailable.
+export const emailEnabled = resend !== null;
+
 function escapeHtml(value: string) {
   return value.replace(
     /[&<>"']/g,
@@ -44,12 +47,7 @@ export async function sendEmail(
   subject: string,
   content: { html: string; text: string },
 ) {
-  if (!resend) {
-    console.info(
-      `[email] RESEND_API_KEY not set; would send "${subject}" to ${to}:\n${content.text}`,
-    );
-    return;
-  }
+  if (!resend) return;
   const { error } = await resend.emails.send({ from: FROM, to, subject, ...content });
   if (error) console.error(`[email] failed to send "${subject}" to ${to}:`, error);
 }

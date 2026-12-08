@@ -3,6 +3,7 @@ import { getRequestHeaders, getRequestUrl } from "@tanstack/react-start/server";
 
 import { db } from "#/db";
 import { auth } from "#/lib/auth";
+import { emailEnabled } from "#/lib/email.server";
 import { deleteMedia } from "#/lib/media.server";
 import * as nagi from "#/lib/nagi.server";
 import { LIMITS, UserError, parseText } from "#/lib/nagi.server";
@@ -27,6 +28,8 @@ function parseIds(input: unknown) {
   if (!Array.isArray(input) || input.length > 500) throw new UserError("Invalid ids");
   return input.map(parseId);
 }
+
+export const getEmailEnabled = createServerFn({ method: "GET" }).handler(() => emailEnabled);
 
 export const getViewer = createServerFn({ method: "GET" }).handler(async () => {
   const id = await getSessionUserId();

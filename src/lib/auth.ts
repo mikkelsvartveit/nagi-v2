@@ -6,7 +6,7 @@ import { tanstackStartCookies } from "better-auth/tanstack-start";
 
 import { db } from "#/db";
 import * as schema from "#/db/schema";
-import { actionEmail, sendEmail } from "#/lib/email.server";
+import { actionEmail, emailEnabled, sendEmail } from "#/lib/email.server";
 import { verifyPassword } from "#/lib/password";
 
 export const USERNAME_PATTERN = /^[a-z0-9_]+$/;
@@ -17,31 +17,33 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     password: { verify: verifyPassword },
-    requireEmailVerification: true,
+    requireEmailVerification: emailEnabled,
     revokeSessionsOnPasswordReset: true,
     // The reset link was delivered to the inbox, which proves ownership.
     onPasswordReset: async ({ user }) => {
       await db.update(schema.user).set({ emailVerified: true }).where(eq(schema.user.id, user.id));
     },
     // Not awaited, so response timing doesn't reveal whether the account exists.
-    sendResetPassword: async ({ user, url }) => {
-      void sendEmail(
-        user.email,
-        "Reset your Nagi password",
-        actionEmail({
-          heading: "Reset your password",
-          body: `Someone asked to reset the password for your Nagi account. Click the button below to choose a new one. The link expires in 1 hour.`,
-          buttonText: "Reset password",
-          url,
-          footer:
-            "If you didn't ask for this, you can ignore this email. Your password won't change.",
-        }),
-      );
-    },
+    sendResetPassword: emailEnabled
+      ? async ({ user, url }) => {
+          void sendEmail(
+            user.email,
+            "Reset your Nagi password",
+            actionEmail({
+              heading: "Reset your password",
+              body: `Someone asked to reset the password for your Nagi account. Click the button below to choose a new one. The link expires in 1 hour.`,
+              buttonText: "Reset password",
+              url,
+              footer:
+                "If you didn't ask for this, you can ignore this email. Your password won't change.",
+            }),
+          );
+        }
+      : undefined,
   },
   emailVerification: {
-    sendOnSignUp: true,
-    sendOnSignIn: true,
+    sendOnSignUp: emailEnabled,
+    sendOnSignIn: emailEnabled,
     autoSignInAfterVerification: true,
     expiresIn: 60 * 60 * 24,
     sendVerificationEmail: async ({ user, url }) => {

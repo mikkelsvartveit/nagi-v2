@@ -1,13 +1,17 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { AuthLayout, Field, FormError, FormNotice, SubmitButton } from "#/components/auth-card";
 import { authClient } from "#/lib/auth-client";
+import { getEmailEnabled } from "#/lib/nagi.functions";
 import { seo } from "#/lib/seo";
 
 export const Route = createFileRoute("/forgot-password")({
   validateSearch: (search): { email?: string } =>
     typeof search.email === "string" ? { email: search.email } : {},
+  beforeLoad: async () => {
+    if (!(await getEmailEnabled())) throw redirect({ to: "/login" });
+  },
   head: () => ({ meta: seo("Reset password - Nagi", "Reset the password for your Nagi account") }),
   component: ForgotPassword,
 });

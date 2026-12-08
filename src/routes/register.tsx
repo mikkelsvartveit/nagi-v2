@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { AuthLayout, Field, FormError, FormNotice, SubmitButton } from "#/components/auth-card";
@@ -29,6 +29,7 @@ function validateUsername(value: string) {
 }
 
 function Register() {
+  const router = useRouter();
   const [form, setForm] = useState({
     username: "",
     name: "",
@@ -59,7 +60,7 @@ function Register() {
     if (Object.keys(next).length > 0) return;
 
     setLoading(true);
-    const { error } = await authClient.signUp.email({
+    const { data, error } = await authClient.signUp.email({
       username: form.username,
       name: form.name.trim(),
       email: form.email,
@@ -75,6 +76,12 @@ function Register() {
       else if (code.includes("PASSWORD")) setErrors({ password: message });
       else setErrors({ general: message });
       setLoading(false);
+      return;
+    }
+    // A token means the account is signed in already (no email verification configured).
+    if (data.token) {
+      await router.invalidate();
+      await router.navigate({ to: "/home" });
       return;
     }
     setRegistered(true);
