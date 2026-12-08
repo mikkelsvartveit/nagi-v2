@@ -1,7 +1,7 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { AuthLayout, Field, FormError, SubmitButton } from "#/components/auth-card";
+import { AuthLayout, Field, FormError, FormNotice, SubmitButton } from "#/components/auth-card";
 import { authClient } from "#/lib/auth-client";
 import { seo } from "#/lib/seo";
 
@@ -16,16 +16,23 @@ function Login() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [unverified, setUnverified] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setUnverified("");
     if (!email || !password) return setError("Please fill in all fields");
 
     setLoading(true);
-    const { error } = await authClient.signIn.email({ email, password });
+    const { error } = await authClient.signIn.email({
+      email,
+      password,
+      callbackURL: "/verify-email",
+    });
     if (error) {
-      setError("Invalid email or password");
+      if (error.code === "EMAIL_NOT_VERIFIED") setUnverified(email);
+      else setError("Invalid email or password");
       setLoading(false);
       return;
     }
@@ -68,6 +75,11 @@ function Login() {
           onChange={(e) => setPassword(e.target.value)}
         />
         <FormError>{error}</FormError>
+        {unverified && (
+          <FormNotice>
+            Verify your email before signing in. We sent a new link to <b>{unverified}</b>.
+          </FormNotice>
+        )}
         <SubmitButton loading={loading} loadingText="Signing in...">
           Sign in
         </SubmitButton>

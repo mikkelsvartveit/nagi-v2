@@ -1,0 +1,54 @@
+import { Resend } from "resend";
+
+const FROM = "Nagi <nagi@mikkel.cloud>";
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+
+function escapeHtml(value: string) {
+  return value.replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
+  );
+}
+
+export function actionEmail({
+  heading,
+  body,
+  buttonText,
+  url,
+  footer,
+}: {
+  heading: string;
+  body: string;
+  buttonText: string;
+  url: string;
+  footer: string;
+}) {
+  const href = escapeHtml(url);
+  const html = `<!doctype html>
+<html><body style="margin:0;padding:32px 16px;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#171717">
+  <div style="max-width:420px;margin:0 auto;background:#fff;border-radius:12px;padding:32px">
+    <p style="margin:0 0 24px;font-size:20px;font-weight:700">Nagi</p>
+    <h1 style="margin:0 0 12px;font-size:18px">${escapeHtml(heading)}</h1>
+    <p style="margin:0 0 24px;font-size:14px;line-height:1.5;color:#525252">${escapeHtml(body)}</p>
+    <a href="${href}" style="display:inline-block;background:#171717;color:#fff;text-decoration:none;font-size:14px;font-weight:500;padding:10px 18px;border-radius:8px">${escapeHtml(buttonText)}</a>
+    <p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#a3a3a3">${escapeHtml(footer)}</p>
+  </div>
+</body></html>`;
+  const text = `${heading}\n\n${body}\n\n${buttonText}: ${url}\n\n${footer}`;
+  return { html, text };
+}
+
+export async function sendEmail(
+  to: string,
+  subject: string,
+  content: { html: string; text: string },
+) {
+  if (!resend) {
+    console.info(
+      `[email] RESEND_API_KEY not set; would send "${subject}" to ${to}:\n${content.text}`,
+    );
+    return;
+  }
+  const { error } = await resend.emails.send({ from: FROM, to, subject, ...content });
+  if (error) console.error(`[email] failed to send "${subject}" to ${to}:`, error);
+}

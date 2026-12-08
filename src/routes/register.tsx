@@ -1,7 +1,8 @@
-import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { AuthLayout, Field, FormError, SubmitButton } from "#/components/auth-card";
+import { AuthLayout, Field, FormError, FormNotice, SubmitButton } from "#/components/auth-card";
+import { Button } from "#/components/ui/button";
 import { authClient } from "#/lib/auth-client";
 import { seo } from "#/lib/seo";
 
@@ -28,7 +29,6 @@ function validateUsername(value: string) {
 }
 
 function Register() {
-  const router = useRouter();
   const [form, setForm] = useState({
     username: "",
     name: "",
@@ -38,6 +38,7 @@ function Register() {
   });
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
+  const [registered, setRegistered] = useState(false);
 
   const bind = (key: keyof typeof form) => ({
     value: form[key],
@@ -63,6 +64,7 @@ function Register() {
       name: form.name.trim(),
       email: form.email,
       password: form.password,
+      callbackURL: "/verify-email",
     });
     if (error) {
       const code = error.code ?? "";
@@ -75,9 +77,10 @@ function Register() {
       setLoading(false);
       return;
     }
-    await router.invalidate();
-    await router.navigate({ to: "/home" });
+    setRegistered(true);
   }
+
+  if (registered) return <CheckEmail email={form.email} />;
 
   return (
     <AuthLayout
@@ -149,6 +152,42 @@ function Register() {
           Create account
         </SubmitButton>
       </form>
+    </AuthLayout>
+  );
+}
+
+function CheckEmail({ email }: { email: string }) {
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+
+  async function resend() {
+    setState("sending");
+    await authClient.sendVerificationEmail({ email, callbackURL: "/verify-email" });
+    setState("sent");
+  }
+
+  return (
+    <AuthLayout
+      title="Check your email"
+      subtitle="One last step to finish creating your account"
+      footer={
+        <Link to="/login" className="text-primary font-medium hover:underline">
+          Back to sign in
+        </Link>
+      }
+    >
+      <div className="space-y-4">
+        <FormNotice>
+          We sent a verification link to <b>{email}</b>. Open it to finish creating your account.
+        </FormNotice>
+        <Button
+          variant="outline"
+          className="w-full"
+          disabled={state !== "idle"}
+          onClick={() => void resend()}
+        >
+          {state === "sent" ? "Link sent" : state === "sending" ? "Sending..." : "Resend link"}
+        </Button>
+      </div>
     </AuthLayout>
   );
 }

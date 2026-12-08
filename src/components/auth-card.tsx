@@ -72,6 +72,11 @@ export function FormError({ children }: { children?: string }) {
   );
 }
 
+export function FormNotice({ children }: { children?: ReactNode }) {
+  if (!children) return null;
+  return <div className="bg-muted rounded-md px-3 py-2 text-sm">{children}</div>;
+}
+
 export function SubmitButton({
   loading,
   loadingText,

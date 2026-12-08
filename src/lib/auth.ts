@@ -5,6 +5,7 @@ import { tanstackStartCookies } from "better-auth/tanstack-start";
 
 import { db } from "#/db";
 import * as schema from "#/db/schema";
+import { actionEmail, sendEmail } from "#/lib/email.server";
 import { verifyPassword } from "#/lib/password";
 
 export const USERNAME_PATTERN = /^[a-z0-9_]+$/;
@@ -15,6 +16,26 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     password: { verify: verifyPassword },
+    requireEmailVerification: true,
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    sendOnSignIn: true,
+    autoSignInAfterVerification: true,
+    expiresIn: 60 * 60 * 24,
+    sendVerificationEmail: async ({ user, url }) => {
+      void sendEmail(
+        user.email,
+        "Verify your email for Nagi",
+        actionEmail({
+          heading: "Verify your email",
+          body: `Confirm your email address to finish setting up your Nagi account. The link expires in 24 hours.`,
+          buttonText: "Verify email",
+          url,
+          footer: "If you didn't create a Nagi account, you can ignore this email.",
+        }),
+      );
+    },
   },
   user: {
     additionalFields: {
