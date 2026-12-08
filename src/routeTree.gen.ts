@@ -10,12 +10,101 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as AppActivityRouteImport } from './routes/_app/activity'
+import { Route as AppCreateRouteImport } from './routes/_app/create'
+import { Route as AppHomeRouteImport } from './routes/_app/home'
+import { Route as AppSearchRouteImport } from './routes/_app/search'
+import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
+import { Route as ApiPostsRouteImport } from './routes/api/posts'
+import { Route as MediaSplatRouteImport } from './routes/media/$'
+import { Route as AppPostIdRouteImport } from './routes/_app/post.$id'
+import { Route as AppProfileIndexRouteImport } from './routes/_app/profile/index'
+import { Route as AppProfileFollowersRouteImport } from './routes/_app/profile/followers'
+import { Route as AppProfileFollowingRouteImport } from './routes/_app/profile/following'
+import { Route as AppUUsernameRouteImport } from './routes/_app/u.$username'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppActivityRoute = AppActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCreateRoute = AppCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHomeRoute = AppHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSearchRoute = AppSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => AppRoute,
+} as any)
+const ApiAvatarRoute = ApiAvatarRouteImport.update({
+  id: '/api/avatar',
+  path: '/api/avatar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPostsRoute = ApiPostsRouteImport.update({
+  id: '/api/posts',
+  path: '/api/posts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaSplatRoute = MediaSplatRouteImport.update({
+  id: '/media/$',
+  path: '/media/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppPostIdRoute = AppPostIdRouteImport.update({
+  id: '/post/$id',
+  path: '/post/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileIndexRoute = AppProfileIndexRouteImport.update({
+  id: '/profile/',
+  path: '/profile/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileFollowersRoute = AppProfileFollowersRouteImport.update({
+  id: '/profile/followers',
+  path: '/profile/followers',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileFollowingRoute = AppProfileFollowingRouteImport.update({
+  id: '/profile/following',
+  path: '/profile/following',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppUUsernameRoute = AppUUsernameRouteImport.update({
+  id: '/u/$username',
+  path: '/u/$username',
+  getParentRoute: () => AppRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
@@ -25,27 +114,126 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/activity': typeof AppActivityRoute
+  '/create': typeof AppCreateRoute
+  '/home': typeof AppHomeRoute
+  '/search': typeof AppSearchRoute
+  '/api/avatar': typeof ApiAvatarRoute
+  '/api/posts': typeof ApiPostsRoute
+  '/media/$': typeof MediaSplatRoute
+  '/post/$id': typeof AppPostIdRoute
+  '/profile/followers': typeof AppProfileFollowersRoute
+  '/profile/following': typeof AppProfileFollowingRoute
+  '/u/$username': typeof AppUUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/profile/': typeof AppProfileIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/activity': typeof AppActivityRoute
+  '/create': typeof AppCreateRoute
+  '/home': typeof AppHomeRoute
+  '/search': typeof AppSearchRoute
+  '/api/avatar': typeof ApiAvatarRoute
+  '/api/posts': typeof ApiPostsRoute
+  '/media/$': typeof MediaSplatRoute
+  '/post/$id': typeof AppPostIdRoute
+  '/profile/followers': typeof AppProfileFollowersRoute
+  '/profile/following': typeof AppProfileFollowingRoute
+  '/u/$username': typeof AppUUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/profile': typeof AppProfileIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/_app/activity': typeof AppActivityRoute
+  '/_app/create': typeof AppCreateRoute
+  '/_app/home': typeof AppHomeRoute
+  '/_app/search': typeof AppSearchRoute
+  '/api/avatar': typeof ApiAvatarRoute
+  '/api/posts': typeof ApiPostsRoute
+  '/media/$': typeof MediaSplatRoute
+  '/_app/post/$id': typeof AppPostIdRoute
+  '/_app/profile/followers': typeof AppProfileFollowersRoute
+  '/_app/profile/following': typeof AppProfileFollowingRoute
+  '/_app/u/$username': typeof AppUUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/_app/profile/': typeof AppProfileIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/auth/$'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/register'
+    | '/activity'
+    | '/create'
+    | '/home'
+    | '/search'
+    | '/api/avatar'
+    | '/api/posts'
+    | '/media/$'
+    | '/post/$id'
+    | '/profile/followers'
+    | '/profile/following'
+    | '/u/$username'
+    | '/api/auth/$'
+    | '/profile/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/auth/$'
-  id: '__root__' | '/' | '/api/auth/$'
+  to:
+    | '/'
+    | '/login'
+    | '/register'
+    | '/activity'
+    | '/create'
+    | '/home'
+    | '/search'
+    | '/api/avatar'
+    | '/api/posts'
+    | '/media/$'
+    | '/post/$id'
+    | '/profile/followers'
+    | '/profile/following'
+    | '/u/$username'
+    | '/api/auth/$'
+    | '/profile'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/login'
+    | '/register'
+    | '/_app/activity'
+    | '/_app/create'
+    | '/_app/home'
+    | '/_app/search'
+    | '/api/avatar'
+    | '/api/posts'
+    | '/media/$'
+    | '/_app/post/$id'
+    | '/_app/profile/followers'
+    | '/_app/profile/following'
+    | '/_app/u/$username'
+    | '/api/auth/$'
+    | '/_app/profile/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  RegisterRoute: typeof RegisterRoute
+  ApiAvatarRoute: typeof ApiAvatarRoute
+  ApiPostsRoute: typeof ApiPostsRoute
+  MediaSplatRoute: typeof MediaSplatRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -58,6 +246,111 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/activity': {
+      id: '/_app/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof AppActivityRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/create': {
+      id: '/_app/create'
+      path: '/create'
+      fullPath: '/create'
+      preLoaderRoute: typeof AppCreateRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/home': {
+      id: '/_app/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof AppHomeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/search': {
+      id: '/_app/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof AppSearchRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/avatar': {
+      id: '/api/avatar'
+      path: '/api/avatar'
+      fullPath: '/api/avatar'
+      preLoaderRoute: typeof ApiAvatarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/posts': {
+      id: '/api/posts'
+      path: '/api/posts'
+      fullPath: '/api/posts'
+      preLoaderRoute: typeof ApiPostsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media/$': {
+      id: '/media/$'
+      path: '/media/$'
+      fullPath: '/media/$'
+      preLoaderRoute: typeof MediaSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/post/$id': {
+      id: '/_app/post/$id'
+      path: '/post/$id'
+      fullPath: '/post/$id'
+      preLoaderRoute: typeof AppPostIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile/': {
+      id: '/_app/profile/'
+      path: '/profile'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof AppProfileIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile/followers': {
+      id: '/_app/profile/followers'
+      path: '/profile/followers'
+      fullPath: '/profile/followers'
+      preLoaderRoute: typeof AppProfileFollowersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile/following': {
+      id: '/_app/profile/following'
+      path: '/profile/following'
+      fullPath: '/profile/following'
+      preLoaderRoute: typeof AppProfileFollowingRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/u/$username': {
+      id: '/_app/u/$username'
+      path: '/u/$username'
+      fullPath: '/u/$username'
+      preLoaderRoute: typeof AppUUsernameRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -68,8 +361,40 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppRouteChildren {
+  AppActivityRoute: typeof AppActivityRoute
+  AppCreateRoute: typeof AppCreateRoute
+  AppHomeRoute: typeof AppHomeRoute
+  AppSearchRoute: typeof AppSearchRoute
+  AppPostIdRoute: typeof AppPostIdRoute
+  AppProfileFollowersRoute: typeof AppProfileFollowersRoute
+  AppProfileFollowingRoute: typeof AppProfileFollowingRoute
+  AppUUsernameRoute: typeof AppUUsernameRoute
+  AppProfileIndexRoute: typeof AppProfileIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppActivityRoute: AppActivityRoute,
+  AppCreateRoute: AppCreateRoute,
+  AppHomeRoute: AppHomeRoute,
+  AppSearchRoute: AppSearchRoute,
+  AppPostIdRoute: AppPostIdRoute,
+  AppProfileFollowersRoute: AppProfileFollowersRoute,
+  AppProfileFollowingRoute: AppProfileFollowingRoute,
+  AppUUsernameRoute: AppUUsernameRoute,
+  AppProfileIndexRoute: AppProfileIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  LoginRoute: LoginRoute,
+  RegisterRoute: RegisterRoute,
+  ApiAvatarRoute: ApiAvatarRoute,
+  ApiPostsRoute: ApiPostsRoute,
+  MediaSplatRoute: MediaSplatRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport

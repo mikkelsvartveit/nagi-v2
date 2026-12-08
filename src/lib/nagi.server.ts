@@ -4,6 +4,9 @@ import type { SQL } from "drizzle-orm";
 
 import type { DB } from "#/db";
 import { follows, likes, posts, user } from "#/db/schema";
+import type { PostView, UserSummary } from "#/lib/types";
+
+export type { PostView, UserSummary };
 
 const LIST_LIMIT = 50;
 const ACTIVITY_LIMIT = 100;
@@ -27,25 +30,6 @@ const userColumns = {
   image: user.image,
   isPublic: user.isPublic,
   bio: user.bio,
-};
-
-export type UserSummary = {
-  id: string;
-  username: string;
-  name: string;
-  image: string | null;
-  isPublic: boolean;
-  bio: string;
-};
-
-export type PostView = {
-  id: string;
-  images: string[];
-  caption: string;
-  location: string;
-  createdAt: Date;
-  user: UserSummary;
-  liked: boolean;
 };
 
 function getUser(db: DB, id: string): UserSummary | null {

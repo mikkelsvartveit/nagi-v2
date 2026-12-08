@@ -6,7 +6,7 @@ import sharp from "sharp";
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 export const MAX_POST_IMAGES = 10;
 
-const FILE_PATTERN = /^[a-f0-9]{32}(-thumb)?\.webp$/;
+const NAME_PATTERN = /^[a-f0-9]{32}(-thumb)?$/;
 
 function uploadsDir() {
   return process.env.UPLOADS_DIR ?? "data/uploads";
@@ -50,7 +50,7 @@ export async function deleteMedia(keys: string[]) {
   );
 }
 
-export async function readMedia(file: string) {
-  if (!FILE_PATTERN.test(file)) return null;
-  return readFile(join(uploadsDir(), file)).catch(() => null);
+export async function readMedia(name: string) {
+  if (!NAME_PATTERN.test(name)) return null;
+  return readFile(join(uploadsDir(), `${name}.webp`)).catch(() => null);
 }
