@@ -1,0 +1,11 @@
+node_modules
+.output
+.tanstack
+.nitro
+data
+*.db
+*.db-shm
+*.db-wal
+.env
+*.local
+.git
