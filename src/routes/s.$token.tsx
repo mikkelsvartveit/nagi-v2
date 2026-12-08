@@ -21,14 +21,12 @@ export const Route = createFileRoute("/s/$token")({
     if (!loaderData) return { meta: [{ title: "Nagi" }, { name: "robots", content: "noindex" }] };
     const { post, origin } = loaderData;
     const { name, username } = post.user;
-    const author = name ? `${name} (@${username})` : `@${username}`;
+    const photos = post.images.length > 1 ? `${post.images.length} photos` : "a photo";
+    const title = `${name || `@${username}`} shared ${photos} with you`;
     const caption = post.caption.replace(/\s+/g, " ");
-    // iMessage only shows the title under the image, so the caption goes there too.
-    const title = caption ? `${author} on Nagi: “${truncate(caption, 80)}”` : `${author} on Nagi`;
     const date = formatDate(post.createdAt, { year: "numeric", month: "long", day: "numeric" });
-    const photos = post.images.length > 1 ? `${post.images.length} photos` : "A photo";
-    const place = post.location ? ` from ${post.location}` : "";
-    const description = `${photos}${place}, posted ${date}`;
+    const when = `${post.location ? `${post.location}, ` : ""}${date}`;
+    const description = caption ? `“${truncate(caption, 120)}” – ${when}` : when;
     const image = `${origin}/og/${params.token}`;
     return {
       meta: [
