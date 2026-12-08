@@ -408,11 +408,7 @@ export function setEmailNewPosts(db: DB, userId: string, enabled: boolean) {
   db.update(user).set({ emailNewPosts: enabled }).where(eq(user.id, userId)).run();
 }
 
-/**
- * Email addresses of accepted followers who want new-post emails. Not filtered on
- * emailVerified: imported legacy accounts are often unverified, and new unverified
- * accounts can't sign in, so they can't follow anyone.
- */
+/** Verified email addresses of accepted followers who want new-post emails. */
 export function listNewPostRecipients(db: DB, authorId: string) {
   return db
     .select({ email: user.email })
@@ -423,6 +419,7 @@ export function listNewPostRecipients(db: DB, authorId: string) {
         eq(follows.followingId, authorId),
         eq(follows.accepted, true),
         eq(user.emailNewPosts, true),
+        eq(user.emailVerified, true),
       ),
     )
     .all()
