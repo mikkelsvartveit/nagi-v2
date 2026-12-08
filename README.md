@@ -14,14 +14,6 @@ vp check          # format, lint, typecheck
 vp test run       # unit tests
 ```
 
-## Importing data from the PocketBase version
-
-```bash
-DATABASE_URL=data/nagi.db UPLOADS_DIR=data/uploads pnpm import:pocketbase path/to/pb_data
-```
-
-Imports users (passwords keep working), posts with re-encoded images, likes and follows. Records that already exist are skipped, so it is safe to re-run.
-
 ## Deployment
 
 Deployed on Coolify with Railpack (`pnpm build`, `pnpm start`). Mount a volume at `/data` and set `DATABASE_URL=/data/nagi.db`, `UPLOADS_DIR=/data/uploads`, `BETTER_AUTH_URL` and `BETTER_AUTH_SECRET`. Migrations run on startup.

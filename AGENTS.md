@@ -131,14 +131,13 @@ TanStack Start (React, SSR) on Nitro, Drizzle + SQLite (better-sqlite3), Better 
 - `src/routes/api/posts.ts`, `src/routes/api/avatar.ts` – multipart uploads (XHR for progress). `src/routes/media/$.ts` serves processed images.
 - `src/lib/auth.ts` – Better Auth config. Sign-in requires a verified email; verification and password reset links are sent via Resend (`src/lib/email.server.ts`).
 - `src/lib/media.server.ts` – images are re-encoded to WebP (EXIF stripped) and stored under `UPLOADS_DIR` by random key; the DB stores keys, `mediaUrl()` builds URLs.
-- `scripts/import-pocketbase.ts` – one-off import from the legacy PocketBase `pb_data` directory. Imported users keep bcrypt hashes; `src/lib/password.ts` verifies both bcrypt and Better Auth's scrypt.
+- `src/lib/password.ts` – verifies Better Auth's scrypt hashes plus bcrypt hashes of accounts imported from the legacy PocketBase app.
 - Client components import types from `src/lib/types.ts`, never from `*.server.ts`.
 
 ## Commands
 
 - `pnpm dev` – dev server on port 3017
 - `vp check` / `vp test run` – format, lint, typecheck / unit tests
-- `pnpm import:pocketbase <pb_data dir>` – import legacy data into `DATABASE_URL` / `UPLOADS_DIR`
 
 ## Environment
 

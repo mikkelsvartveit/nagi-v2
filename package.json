@@ -15,8 +15,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:pull": "drizzle-kit pull",
     "db:studio": "drizzle-kit studio",
-    "prepare": "vp config",
-    "import:pocketbase": "node scripts/import-pocketbase.ts"
+    "prepare": "vp config"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",
