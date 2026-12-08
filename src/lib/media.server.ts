@@ -1,11 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { eq } from "drizzle-orm";
 import sharp from "sharp";
 
-import type { DB } from "../db/index.ts";
-import { posts } from "../db/schema.ts";
 import type { PostImage } from "./types.ts";
 
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
@@ -42,22 +39,6 @@ async function imageSize(data: Buffer) {
   const { width, height, pageHeight } = await sharp(data).metadata();
   // Animated images report the height of all frames stacked.
   return { width: width ?? 0, height: pageHeight ?? height ?? 0 };
-}
-
-// Fills in sizes for images stored before dimensions were tracked (see migration 0001).
-export async function backfillImageSizes(db: DB) {
-  const rows = db.select({ id: posts.id, images: posts.images }).from(posts).all();
-  for (const row of rows) {
-    if (row.images.every((i) => i.width > 0)) continue;
-    const images = await Promise.all(
-      row.images.map(async (i) => {
-        if (i.width > 0) return i;
-        const data = await readMedia(i.key);
-        return data ? { key: i.key, ...(await imageSize(data)) } : i;
-      }),
-    );
-    db.update(posts).set({ images }).where(eq(posts.id, row.id)).run();
-  }
 }
 
 export async function saveAvatar(input: Buffer) {
