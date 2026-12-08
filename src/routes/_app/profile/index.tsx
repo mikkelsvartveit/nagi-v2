@@ -11,7 +11,7 @@ import { Switch } from "#/components/ui/switch";
 import { Textarea } from "#/components/ui/textarea";
 import { authClient } from "#/lib/auth-client";
 import { mediaUrl } from "#/lib/media";
-import { getMyProfile, setPublic, updateProfile } from "#/lib/nagi.functions";
+import { getMyProfile, setEmailNewPosts, setPublic, updateProfile } from "#/lib/nagi.functions";
 
 export const Route = createFileRoute("/_app/profile/")({
   loader: () => getMyProfile(),
@@ -20,12 +20,14 @@ export const Route = createFileRoute("/_app/profile/")({
 });
 
 function Profile() {
-  const { user, posts, postCount, followersCount, followingCount } = Route.useLoaderData();
+  const { user, posts, postCount, followersCount, followingCount, emailNewPosts, emailEnabled } =
+    Route.useLoaderData();
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
 
   const [uploading, setUploading] = useState(false);
   const [updatingPrivacy, setUpdatingPrivacy] = useState(false);
+  const [updatingEmail, setUpdatingEmail] = useState(false);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editName, setEditName] = useState("");
@@ -74,6 +76,18 @@ function Profile() {
       console.error("Failed to update privacy setting:", err);
     } finally {
       setUpdatingPrivacy(false);
+    }
+  }
+
+  async function handleEmailToggle(checked: boolean) {
+    setUpdatingEmail(true);
+    try {
+      await setEmailNewPosts({ data: { enabled: checked } });
+      await router.invalidate();
+    } catch (err) {
+      console.error("Failed to update email setting:", err);
+    } finally {
+      setUpdatingEmail(false);
     }
   }
 
@@ -239,6 +253,23 @@ function Profile() {
           aria-label="Public profile"
         />
       </div>
+
+      {emailEnabled && (
+        <div className="bg-card mt-3 flex items-center justify-between rounded-xl border p-4">
+          <div>
+            <p className="font-medium">New post emails</p>
+            <p className="text-muted-foreground text-sm">
+              Get an email when someone you follow posts
+            </p>
+          </div>
+          <Switch
+            checked={emailNewPosts}
+            onCheckedChange={handleEmailToggle}
+            disabled={updatingEmail}
+            aria-label="New post emails"
+          />
+        </div>
+      )}
 
       {posts.length === 0 ? (
         <EmptyStateCard

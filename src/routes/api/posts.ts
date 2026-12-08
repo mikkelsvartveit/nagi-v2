@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { db } from "#/db";
 import { MAX_POST_IMAGES, deleteMedia, savePostImage } from "#/lib/media.server";
 import { LIMITS, UserError, createPost, parseText } from "#/lib/nagi.server";
+import { emailFollowersAboutPost } from "#/lib/post-email.server";
 import { badRequest, getImageFiles, requireRequestUserId } from "#/lib/uploads.server";
 import type { PostImage } from "#/lib/types";
 
@@ -42,6 +43,11 @@ export const Route = createFileRoute("/api/posts")({
         }
 
         const id = createPost(db, userId, { images, caption, location });
+        // Not awaited so the uploader doesn't wait on email delivery.
+        const origin = process.env.BETTER_AUTH_URL ?? new URL(request.url).origin;
+        void emailFollowersAboutPost(db, origin, userId, { id, images, caption, location }).catch(
+          (error) => console.error("[email] new post notification failed:", error),
+        );
         return Response.json({ id });
       },
     },

@@ -22,6 +22,13 @@
       "when": 1796756503851,
       "tag": "0002_post_share_token",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796760530575,
+      "tag": "0003_email_new_posts",
+      "breakpoints": true
     }
   ]
 }

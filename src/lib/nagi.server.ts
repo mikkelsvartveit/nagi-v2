@@ -32,7 +32,7 @@ const userColumns = {
   bio: user.bio,
 };
 
-function getUser(db: DB, id: string): UserSummary | null {
+export function getUser(db: DB, id: string): UserSummary | null {
   return db.select(userColumns).from(user).where(eq(user.id, id)).get() ?? null;
 }
 
@@ -169,8 +169,14 @@ function countFollows(
 export function getMyProfile(db: DB, viewerId: string) {
   const me = getUser(db, viewerId);
   if (!me) throw new UserError("User not found");
+  const settings = db
+    .select({ emailNewPosts: user.emailNewPosts })
+    .from(user)
+    .where(eq(user.id, viewerId))
+    .get();
   return {
     user: me,
+    emailNewPosts: settings?.emailNewPosts ?? true,
     postCount: countPosts(db, viewerId),
     followersCount: countFollows(db, follows.followingId, viewerId),
     followingCount: countFollows(db, follows.followerId, viewerId),
@@ -396,6 +402,28 @@ export function updateProfile(db: DB, userId: string, patch: { name?: string; bi
 
 export function setPublic(db: DB, userId: string, isPublic: boolean) {
   db.update(user).set({ isPublic }).where(eq(user.id, userId)).run();
+}
+
+export function setEmailNewPosts(db: DB, userId: string, enabled: boolean) {
+  db.update(user).set({ emailNewPosts: enabled }).where(eq(user.id, userId)).run();
+}
+
+/** Verified email addresses of accepted followers who want new-post emails. */
+export function listNewPostRecipients(db: DB, authorId: string) {
+  return db
+    .select({ email: user.email })
+    .from(follows)
+    .innerJoin(user, eq(follows.followerId, user.id))
+    .where(
+      and(
+        eq(follows.followingId, authorId),
+        eq(follows.accepted, true),
+        eq(user.emailNewPosts, true),
+        eq(user.emailVerified, true),
+      ),
+    )
+    .all()
+    .map((r) => r.email);
 }
 
 /** Returns the previous avatar key so the caller can delete it. */

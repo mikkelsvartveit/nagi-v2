@@ -7,7 +7,7 @@ const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KE
 // Without email, sign-up skips verification and password reset is unavailable.
 export const emailEnabled = resend !== null;
 
-function escapeHtml(value: string) {
+export function escapeHtml(value: string) {
   return value.replace(
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
@@ -50,4 +50,21 @@ export async function sendEmail(
   if (!resend) return;
   const { error } = await resend.emails.send({ from: FROM, to, subject, ...content });
   if (error) console.error(`[email] failed to send "${subject}" to ${to}:`, error);
+}
+
+/** Sends one email per recipient, so addresses aren't exposed to each other. */
+export async function sendBulkEmail(
+  to: string[],
+  subject: string,
+  content: { html: string; text: string },
+) {
+  if (!resend) return;
+  // Resend's batch endpoint accepts at most 100 emails per call.
+  for (let i = 0; i < to.length; i += 100) {
+    const batch = to
+      .slice(i, i + 100)
+      .map((addr) => ({ from: FROM, to: addr, subject, ...content }));
+    const { error } = await resend.batch.send(batch);
+    if (error) console.error(`[email] failed to send "${subject}" batch:`, error);
+  }
 }

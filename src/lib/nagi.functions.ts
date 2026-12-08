@@ -69,9 +69,10 @@ export const getProfile = createServerFn({ method: "GET" })
   .validator((data: { username: string }) => ({ username: parseId(data?.username) }))
   .handler(async ({ data }) => nagi.getProfile(db, await requireUserId(), data.username));
 
-export const getMyProfile = createServerFn({ method: "GET" }).handler(async () =>
-  nagi.getMyProfile(db, await requireUserId()),
-);
+export const getMyProfile = createServerFn({ method: "GET" }).handler(async () => ({
+  ...nagi.getMyProfile(db, await requireUserId()),
+  emailEnabled,
+}));
 
 export const getFollowers = createServerFn({ method: "GET" }).handler(async () =>
   nagi.listFollowers(db, await requireUserId()),
@@ -142,3 +143,7 @@ export const updateProfile = createServerFn({ method: "POST" })
 export const setPublic = createServerFn({ method: "POST" })
   .validator((data: { isPublic: boolean }) => ({ isPublic: data?.isPublic === true }))
   .handler(async ({ data }) => nagi.setPublic(db, await requireUserId(), data.isPublic));
+
+export const setEmailNewPosts = createServerFn({ method: "POST" })
+  .validator((data: { enabled: boolean }) => ({ enabled: data?.enabled === true }))
+  .handler(async ({ data }) => nagi.setEmailNewPosts(db, await requireUserId(), data.enabled));

@@ -1,0 +1,1 @@
+ALTER TABLE `user` ADD `email_new_posts` integer DEFAULT true NOT NULL;

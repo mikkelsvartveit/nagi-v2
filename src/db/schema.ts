@@ -16,6 +16,8 @@ export const user = sqliteTable("user", {
   username: text("username").notNull().unique(),
   bio: text("bio").default("").notNull(),
   isPublic: integer("is_public", { mode: "boolean" }).default(false).notNull(),
+  // Email me when someone I follow posts.
+  emailNewPosts: integer("email_new_posts", { mode: "boolean" }).default(true).notNull(),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).default(now).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .default(now)
