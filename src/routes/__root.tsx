@@ -29,6 +29,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        {/* Invisible strip that makes iOS fill the status bar solid instead of blurring the page under it */}
+        <div
+          aria-hidden="true"
+          className="bg-background pointer-events-none fixed inset-x-0 top-0 z-[2147483647] h-[11px] bg-clip-text"
+        />
         <div className="bg-background min-h-dvh">{children}</div>
         <TanStackDevtools
           config={{ position: "bottom-right" }}
