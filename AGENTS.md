@@ -40,20 +40,29 @@ TanStack Start (React, SSR) on Nitro, Drizzle + SQLite (better-sqlite3), Better 
 
 ## Layout
 
-- `src/db/schema.ts` – tables. Migrations live in `drizzle/` and run on startup (`src/db/index.ts`). Generate with `pnpm db:generate`; never use `drizzle-kit push`.
-- `src/lib/nagi.server.ts` – all domain logic and authorization (who can see/like/follow what), as plain functions taking `db`. Tested in `nagi.server.test.ts`.
-- `src/lib/nagi.functions.ts` – server functions wrapping the domain logic with the session user.
-- `src/routes/api/posts.ts`, `src/routes/api/avatar.ts` – multipart uploads (XHR for progress). `src/routes/media/$.ts` serves processed images.
-- `src/lib/auth.ts` – Better Auth config. When email is configured, sign-in requires a verified email and password reset is available; links are sent via Resend (`src/lib/email.server.ts`).
-- `src/lib/post-email.server.ts` – after a post is created, emails accepted followers with a verified email who haven't turned off `emailNewPosts` (profile setting, on by default).
-- `src/lib/media.server.ts` – images are re-encoded to WebP (EXIF stripped) and stored under `UPLOADS_DIR` by random key; the DB stores keys, `mediaUrl()` builds URLs.
-- `src/lib/password.ts` – verifies Better Auth's scrypt hashes plus bcrypt hashes of accounts imported from the legacy PocketBase app.
-- Client components import types from `src/lib/types.ts`, never from `*.server.ts`.
+Monorepo with pnpm workspaces:
+
+- `apps/web/` – TanStack Start web app and shared REST API (`@nagi/web`):
+  - `src/db/schema.ts` – tables. Migrations live in `drizzle/` and run on startup (`src/db/index.ts`). Generate with `pnpm db:generate`; never use `drizzle-kit push`.
+  - `src/lib/nagi.server.ts` – all domain logic and authorization (who can see/like/follow what), as plain functions taking `db`. Tested in `nagi.server.test.ts`.
+  - `src/lib/nagi.functions.ts` – server functions wrapping the domain logic with the session user.
+  - `src/api/` – shared Hono OpenAPI v1 REST API (`/api/v1/...`), forwarded from `src/routes/api/v1/$.ts`. Exported to `packages/api-spec/openapi.json` via `pnpm api:gen`.
+  - `src/routes/api/posts.ts`, `src/routes/api/avatar.ts` – multipart uploads (cookie or Better Auth Bearer token). `src/routes/media/$.ts` serves processed images.
+  - `src/lib/auth.ts` – Better Auth config with `username` and `bearer()` plugins. When email is configured, sign-in requires a verified email and password reset is available; links are sent via Resend (`src/lib/email.server.ts`).
+  - `src/lib/post-email.server.ts` – after a post is created, emails accepted followers with a verified email who haven't turned off `emailNewPosts` (profile setting, on by default).
+  - `src/lib/media.server.ts` – images are re-encoded to WebP (EXIF stripped) and stored under `UPLOADS_DIR` by random key; the DB stores keys, `mediaUrl()` builds URLs.
+  - `src/lib/password.ts` – verifies Better Auth's scrypt hashes plus bcrypt hashes of accounts imported from the legacy PocketBase app.
+  - Client components import types from `src/lib/types.ts`, never from `*.server.ts`.
+- `apps/desktop/` – Native cross-platform desktop app built with Rust and Rune (`@nagi/desktop`), with `crates/app-core` holding the `progenitor`-generated OpenAPI client, OS keychain token storage (`keyring`), and multipart/media client.
+- `packages/api-spec/` – Generated `openapi.json` contract shared between web and native clients.
 
 ## Commands
 
-- `pnpm dev` – dev server on port 3017
-- `vp check` / `vp test run` – format, lint, typecheck / unit tests
+- `pnpm dev` – web dev server on port 3017
+- `pnpm check` / `pnpm test` – format, lint, typecheck (`@nagi/web`) / web & desktop tests
+- `pnpm api:gen` – regenerate `packages/api-spec/openapi.json` and check desktop client
+- `cd apps/desktop && rune dev` – run desktop app with live reload
+- `cd apps/desktop && rune bundle --format app` – build release macOS `.app` bundle
 
 ## Environment
 

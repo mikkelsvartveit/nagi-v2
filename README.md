@@ -7,11 +7,24 @@ Built with TanStack Start, Drizzle (SQLite), Better Auth and Tailwind. This is a
 ## Development
 
 ```bash
-cp .env.example .env.local
+cp .env.example apps/web/.env.local
 pnpm install
 pnpm dev          # http://localhost:3017
-vp check          # format, lint, typecheck
-vp test run       # unit tests
+pnpm check        # format, lint, typecheck
+pnpm test         # web + desktop tests
+pnpm api:gen      # regenerate packages/api-spec/openapi.json
+```
+
+### Desktop app
+
+The native desktop app lives in `apps/desktop/` (built with Rust and [Rune](https://github.com/anomalyco/rune)):
+
+```bash
+cd apps/desktop
+rune check
+cargo test --workspace
+rune dev                     # launch locally
+rune bundle --format app     # build Nagi.app bundle
 ```
 
 ## Self-hosting
