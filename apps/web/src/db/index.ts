@@ -1,5 +1,5 @@
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
+import { existsSync, mkdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
@@ -18,5 +18,13 @@ sqlite.pragma("foreign_keys = ON");
 
 export const db: DB = drizzle(sqlite, { schema });
 
+function resolveMigrationsFolder() {
+  if (process.env.MIGRATIONS_DIR) return process.env.MIGRATIONS_DIR;
+  for (const candidate of ["drizzle", "apps/web/drizzle"]) {
+    if (existsSync(resolve(candidate, "meta/_journal.json"))) return candidate;
+  }
+  return "drizzle";
+}
+
 // Apply pending migrations on startup so each deploy is self-migrating.
-migrate(db, { migrationsFolder: process.env.MIGRATIONS_DIR ?? "drizzle" });
+migrate(db, { migrationsFolder: resolveMigrationsFolder() });

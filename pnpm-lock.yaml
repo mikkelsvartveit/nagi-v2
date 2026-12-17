@@ -177,6 +177,15 @@ overrides:
 importers:
 
   .:
+    devDependencies:
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(tsx@4.23.15)(typescript@6.0.3)'
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.9.0(@types/node@22.20.7)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@6.0.3)
+
+  apps/web:
     dependencies:
       '@tailwindcss/vite':
         specifier: ^4.1.18
@@ -278,6 +287,8 @@ importers:
       vite-plus:
         specifier: 'catalog:'
         version: 1.9.0(@types/node@22.20.7)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(typescript@6.0.3)
+
+  packages/api-spec: {}
 
 packages:
 
