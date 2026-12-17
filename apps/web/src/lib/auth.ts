@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { eq } from "drizzle-orm";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { username } from "better-auth/plugins";
+import { bearer, username } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 
 import { db } from "#/db";
@@ -74,6 +74,7 @@ export const auth = betterAuth({
       usernameNormalization: false,
       displayUsername: false,
     }),
+    bearer(),
     tanstackStartCookies(),
   ],
 });
