@@ -3,7 +3,6 @@ WORKDIR /app
 RUN npm install -g pnpm@12.18.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/web/package.json apps/web/
-COPY apps/desktop/package.json apps/desktop/
 COPY packages/api-spec/package.json packages/api-spec/
 RUN pnpm install --frozen-lockfile --ignore-scripts && pnpm rebuild
 COPY apps/web apps/web

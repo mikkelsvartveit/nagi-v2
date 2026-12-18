@@ -11,7 +11,7 @@ cp .env.example apps/web/.env.local
 pnpm install
 pnpm dev          # http://localhost:3017
 pnpm check        # format, lint, typecheck
-pnpm test         # web + desktop + iOS tests
+pnpm test         # web + iOS tests
 pnpm api:gen      # regenerate packages/api-spec/openapi.json
 ```
 
@@ -27,18 +27,6 @@ open Nagi.xcodeproj           # run on simulator or device
 ```
 
 Pass `--demo` as a launch argument in Xcode to preview the app offline with sample photography.
-
-### Desktop app
-
-The native desktop app lives in `apps/desktop/` (built with Rust and [Rune](https://github.com/anomalyco/rune)):
-
-```bash
-cd apps/desktop
-rune check
-cargo test --workspace
-rune dev                     # launch locally
-rune bundle --format app     # build Nagi.app bundle
-```
 
 ## Self-hosting
 

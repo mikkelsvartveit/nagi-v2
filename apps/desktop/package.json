@@ -1,9 +1,0 @@
-{
-  "name": "@nagi/desktop",
-  "private": true,
-  "scripts": {
-    "gen": "cargo check -p app-core",
-    "build": "cargo build --release",
-    "test": "cargo test --workspace"
-  }
-}

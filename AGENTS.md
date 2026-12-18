@@ -53,17 +53,14 @@ Monorepo with pnpm workspaces:
   - `src/lib/media.server.ts` – images are re-encoded to WebP (EXIF stripped) and stored under `UPLOADS_DIR` by random key; the DB stores keys, `mediaUrl()` builds URLs.
   - `src/lib/password.ts` – verifies Better Auth's scrypt hashes plus bcrypt hashes of accounts imported from the legacy PocketBase app.
   - Client components import types from `src/lib/types.ts`, never from `*.server.ts`.
-- `apps/desktop/` – Native cross-platform desktop app built with Rust and Rune (`@nagi/desktop`), with `crates/app-core` holding the `progenitor`-generated OpenAPI client, OS keychain token storage (`keyring`), and multipart/media client.
 - `apps/ios/` – Native SwiftUI iOS app (`@nagi/ios`) defined via XcodeGen (`project.yml`), importing the local `AppCore` SwiftPM package with Apple's `swift-openapi-generator` client, Keychain bearer token storage, and multipart uploads.
 - `packages/api-spec/` – Generated `openapi.json` contract shared between web and native clients.
 
 ## Commands
 
 - `pnpm dev` – web dev server on port 3017
-- `pnpm check` / `pnpm test` – format, lint, typecheck (`@nagi/web`) / web, desktop, and iOS (`AppCore`) tests
+- `pnpm check` / `pnpm test` – format, lint, typecheck (`@nagi/web`) / web and iOS (`AppCore`) tests
 - `pnpm api:gen` – regenerate `packages/api-spec/openapi.json` and refresh native clients
-- `cd apps/desktop && rune dev` – run desktop app with live reload
-- `cd apps/desktop && rune bundle --format app` – build release macOS `.app` bundle
 - `cd apps/ios && xcodegen generate` – regenerate `Nagi.xcodeproj` from `project.yml`
 - `pnpm --filter @nagi/ios test` / `pnpm --filter @nagi/ios build` – run `AppCore` Swift tests / build iOS Simulator app
 

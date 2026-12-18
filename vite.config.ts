@@ -8,7 +8,6 @@ export default defineConfig({
     ignorePatterns: [
       "apps/web/src/routeTree.gen.ts",
       "apps/web/drizzle/meta",
-      "apps/desktop",
       "packages/api-spec/openapi.json",
     ],
   },

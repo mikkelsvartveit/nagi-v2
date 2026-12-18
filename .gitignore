@@ -15,9 +15,6 @@ data
 *.db
 *.db-shm
 *.db-wal
-apps/desktop/target
-apps/desktop/dist
-apps/desktop/.rune
 apps/ios/*.xcodeproj
 apps/ios/build
 apps/ios/DerivedData
