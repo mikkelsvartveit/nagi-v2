@@ -70,7 +70,7 @@ function SharedPostPage() {
     <SharedLayout>
       <Post post={post} />
       <section className="mt-12 border-t pt-8 text-center">
-        <img src="/favicon.svg" alt="" className="mx-auto mb-3 h-10 w-10" />
+        <img src="/favicon.svg" alt="" width={40} height={40} className="mx-auto mb-3 h-10 w-10" />
         <p className="font-medium">{post.user.username} shared this with you on Nagi</p>
         <p className="text-muted-foreground mx-auto mt-1 max-w-xs text-sm">
           A simple place to share photos with close friends.
@@ -88,7 +88,7 @@ function SharedLayout({ children }: { children: React.ReactNode }) {
     <div className="mx-auto max-w-lg px-4 pb-12">
       <header className="flex h-14 items-center justify-between">
         <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <img src="/favicon.svg" alt="" className="h-7 w-7" />
+          <img src="/favicon.svg" alt="" width={28} height={28} className="h-7 w-7" />
           Nagi
         </Link>
         <Link to="/login" className="text-primary text-sm font-medium">

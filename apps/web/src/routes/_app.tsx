@@ -58,7 +58,7 @@ function AppLayout() {
       {/* Desktop / Tablet Sidebar */}
       <aside className="bg-background sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r px-3 py-4 md:flex">
         <Link to="/home" className="mb-6 flex items-center gap-2.5 px-3 py-1">
-          <img src="/favicon.svg" alt="Nagi logo" className="h-8 w-8" />
+          <img src="/favicon.svg" alt="Nagi logo" width={32} height={32} className="h-8 w-8" />
           <span className="text-lg font-semibold tracking-tight">Nagi</span>
         </Link>
 
@@ -76,7 +76,13 @@ function AppLayout() {
           <header className="bg-background border-b md:hidden">
             <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4">
               <Link to="/home" className="flex items-center gap-2">
-                <img src="/favicon.svg" alt="Nagi logo" className="h-7 w-7" />
+                <img
+                  src="/favicon.svg"
+                  alt="Nagi logo"
+                  width={28}
+                  height={28}
+                  className="h-7 w-7"
+                />
                 <span className="font-semibold">Nagi</span>
               </Link>
 
