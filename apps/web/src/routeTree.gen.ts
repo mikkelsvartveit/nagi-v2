@@ -20,6 +20,7 @@ import { Route as AppActivityRouteImport } from './routes/_app/activity'
 import { Route as AppCreateRouteImport } from './routes/_app/create'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
 import { Route as ApiPostsRouteImport } from './routes/api/posts'
 import { Route as MediaSplatRouteImport } from './routes/media/$'
@@ -85,6 +86,11 @@ const AppHomeRoute = AppHomeRouteImport.update({
 const AppSearchRoute = AppSearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiAvatarRoute = ApiAvatarRouteImport.update({
@@ -159,6 +165,7 @@ export interface FileRoutesByFullPath {
   '/create': typeof AppCreateRoute
   '/home': typeof AppHomeRoute
   '/search': typeof AppSearchRoute
+  '/settings': typeof AppSettingsRoute
   '/api/avatar': typeof ApiAvatarRoute
   '/api/posts': typeof ApiPostsRoute
   '/media/$': typeof MediaSplatRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/create': typeof AppCreateRoute
   '/home': typeof AppHomeRoute
   '/search': typeof AppSearchRoute
+  '/settings': typeof AppSettingsRoute
   '/api/avatar': typeof ApiAvatarRoute
   '/api/posts': typeof ApiPostsRoute
   '/media/$': typeof MediaSplatRoute
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/_app/create': typeof AppCreateRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/search': typeof AppSearchRoute
+  '/_app/settings': typeof AppSettingsRoute
   '/api/avatar': typeof ApiAvatarRoute
   '/api/posts': typeof ApiPostsRoute
   '/media/$': typeof MediaSplatRoute
@@ -235,6 +244,7 @@ export interface FileRouteTypes {
     | '/create'
     | '/home'
     | '/search'
+    | '/settings'
     | '/api/avatar'
     | '/api/posts'
     | '/media/$'
@@ -259,6 +269,7 @@ export interface FileRouteTypes {
     | '/create'
     | '/home'
     | '/search'
+    | '/settings'
     | '/api/avatar'
     | '/api/posts'
     | '/media/$'
@@ -284,6 +295,7 @@ export interface FileRouteTypes {
     | '/_app/create'
     | '/_app/home'
     | '/_app/search'
+    | '/_app/settings'
     | '/api/avatar'
     | '/api/posts'
     | '/media/$'
@@ -394,6 +406,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSearchRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/avatar': {
       id: '/api/avatar'
       path: '/api/avatar'
@@ -486,6 +505,7 @@ interface AppRouteChildren {
   AppCreateRoute: typeof AppCreateRoute
   AppHomeRoute: typeof AppHomeRoute
   AppSearchRoute: typeof AppSearchRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppPostIdRoute: typeof AppPostIdRoute
   AppProfileFollowersRoute: typeof AppProfileFollowersRoute
   AppProfileFollowingRoute: typeof AppProfileFollowingRoute
@@ -498,6 +518,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCreateRoute: AppCreateRoute,
   AppHomeRoute: AppHomeRoute,
   AppSearchRoute: AppSearchRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppPostIdRoute: AppPostIdRoute,
   AppProfileFollowersRoute: AppProfileFollowersRoute,
   AppProfileFollowingRoute: AppProfileFollowingRoute,
