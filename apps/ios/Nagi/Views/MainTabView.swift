@@ -63,8 +63,8 @@ struct FloatingUtilityActions: View {
     var body: some View {
         pillContent
             .padding(.trailing, 16)
-            .padding(.top, 6)
-            .offset(y: isVisible ? 0 : -72)
+            .padding(.top, 4)
+            .offset(y: isVisible ? 0 : -80)
             .opacity(isVisible ? 1 : 0)
             .allowsHitTesting(isVisible)
             .animation(.spring(response: 0.32, dampingFraction: 0.86), value: isVisible)
@@ -72,18 +72,18 @@ struct FloatingUtilityActions: View {
 
     @ViewBuilder
     private var pillContent: some View {
-        let buttons = HStack(spacing: 2) {
+        let buttons = HStack(spacing: 4) {
             Button {
                 app.isActivityPresented = true
             } label: {
                 Image(systemName: app.badgeCount > 0 ? "bell.badge" : "bell")
-                    .font(.system(size: 17, weight: .medium))
+                    .font(.system(size: 20, weight: .regular))
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(
                         app.badgeCount > 0 ? Color.red : NagiTheme.accent,
                         NagiTheme.accent
                     )
-                    .frame(width: 40, height: 38)
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -93,9 +93,9 @@ struct FloatingUtilityActions: View {
                 app.isSettingsPresented = true
             } label: {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 17, weight: .medium))
+                    .font(.system(size: 20, weight: .regular))
                     .foregroundStyle(NagiTheme.accent)
-                    .frame(width: 40, height: 38)
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

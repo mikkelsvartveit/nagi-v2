@@ -93,9 +93,10 @@ struct FeedView: View {
                 .foregroundStyle(.primary)
             Spacer()
         }
+        .frame(height: 44)
         .padding(.horizontal, 16)
-        .padding(.top, 10)
-        .padding(.bottom, 6)
+        .padding(.top, 4)
+        .padding(.bottom, 4)
         .accessibilityElement(children: .combine)
     }
 }
