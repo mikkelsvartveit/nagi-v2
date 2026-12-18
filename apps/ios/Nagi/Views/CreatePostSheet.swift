@@ -142,7 +142,6 @@ struct CreatePostView: View {
                 }
             }
             .navigationTitle("Create")
-            .nagiTopBarActions()
             .onChange(of: pickerItems) { _, newItems in
                 guard !newItems.isEmpty else { return }
                 Task { await loadPickedItems(newItems) }

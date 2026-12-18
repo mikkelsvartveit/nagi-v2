@@ -61,7 +61,6 @@ struct SearchView: View {
                 }
             }
             .navigationTitle("Search")
-            .nagiTopBarActions()
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Username or name")
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()

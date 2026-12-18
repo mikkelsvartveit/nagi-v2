@@ -1,4 +1,4 @@
-import { Link, Outlet, createFileRoute, redirect } from "@tanstack/react-router";
+import { Link, Outlet, createFileRoute, redirect, useRouterState } from "@tanstack/react-router";
 import { Bell, CircleUser, House, Search, Settings, SquarePlus } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -19,6 +19,8 @@ type PrimaryRoute = "/home" | "/search" | "/create" | "/profile";
 
 function AppLayout() {
   const { viewer } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const showTopActions = pathname !== "/search" && pathname !== "/create";
 
   const profileIcon = viewer.image ? (
     <img
@@ -69,23 +71,25 @@ function AppLayout() {
               <span className="font-semibold">Nagi</span>
             </Link>
 
-            <div className="flex items-center gap-1">
-              <TopActionLink
-                to="/activity"
-                label="Activity"
-                icon={
-                  <span className="relative inline-flex">
-                    <Bell />
-                    {viewer.badgeCount > 0 && (
-                      <span className="absolute -top-1 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
-                        {viewer.badgeCount > 99 ? "99+" : viewer.badgeCount}
-                      </span>
-                    )}
-                  </span>
-                }
-              />
-              <TopActionLink to="/settings" label="Settings" icon={<Settings />} />
-            </div>
+            {showTopActions && (
+              <div className="flex items-center gap-1">
+                <TopActionLink
+                  to="/activity"
+                  label="Activity"
+                  icon={
+                    <span className="relative inline-flex">
+                      <Bell />
+                      {viewer.badgeCount > 0 && (
+                        <span className="absolute -top-1 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
+                          {viewer.badgeCount > 99 ? "99+" : viewer.badgeCount}
+                        </span>
+                      )}
+                    </span>
+                  }
+                />
+                <TopActionLink to="/settings" label="Settings" icon={<Settings />} />
+              </div>
+            )}
           </div>
         </header>
 

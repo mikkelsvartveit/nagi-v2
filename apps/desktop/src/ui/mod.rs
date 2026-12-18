@@ -243,14 +243,18 @@ fn build_toolbar(s: &AppState, theme: &NagiTheme) -> Toolbar {
         .build(k)
         .key("toolbar-settings");
 
-    tb = tb.trailing(
-        row()
-            .gap(6.0)
-            .items_center()
-            .child(refresh)
-            .child(activity_btn)
-            .child(settings_btn),
-    );
+    if matches!(s.route, Route::Search | Route::Create) {
+        tb = tb.trailing(refresh);
+    } else {
+        tb = tb.trailing(
+            row()
+                .gap(6.0)
+                .items_center()
+                .child(refresh)
+                .child(activity_btn)
+                .child(settings_btn),
+        );
+    }
 
     tb
 }
