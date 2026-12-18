@@ -42,9 +42,7 @@ struct NagiApp: App {
             isDemoMode: config.isDemo,
             initialTab: config.initialTab
         )
-        if config.scene == "activity" {
-            model.isActivityPresented = true
-        } else if config.scene == "settings" {
+        if config.scene == "settings" {
             model.isSettingsPresented = true
         }
         self._appModel = State(initialValue: model)
@@ -108,6 +106,7 @@ private struct LaunchConfig {
         switch scene {
         case "search": .search
         case "create", "compose": .create
+        case "activity": .activity
         case "profile": .profile
         default: .feed
         }

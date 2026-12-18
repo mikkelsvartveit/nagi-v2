@@ -20,14 +20,16 @@ struct MainTabView: View {
                 CreatePostView()
             }
 
+            Tab("Activity", systemImage: "bell", value: MainTab.activity) {
+                ActivityView()
+            }
+            .badge(app.badgeCount)
+
             Tab("Profile", systemImage: "person.crop.circle", value: MainTab.profile) {
                 ProfileView()
             }
         }
         .tabViewStyle(.sidebarAdaptable)
-        .sheet(isPresented: $app.isActivityPresented) {
-            ActivityView(isSheet: true)
-        }
         .sheet(isPresented: $app.isSettingsPresented) {
             SettingsSheet()
         }
@@ -50,111 +52,29 @@ struct MainTabView: View {
     }
 }
 
-struct ScrollMetrics: Equatable {
-    let offsetY: CGFloat
-    let contentHeight: CGFloat
-    let containerHeight: CGFloat
-}
-
-private struct NagiTopBarActionsModifier: ViewModifier {
+struct SettingsIconButton: View {
     @Environment(AppModel.self) private var app
 
-    func body(content: Content) -> some View {
-        content.toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    app.isActivityPresented = true
-                } label: {
-                    Image(systemName: app.badgeCount > 0 ? "bell.badge" : "bell")
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(
-                            app.badgeCount > 0 ? Color.red : NagiTheme.accent,
-                            NagiTheme.accent
-                        )
-                }
-                .accessibilityLabel(app.badgeCount > 0 ? "Activity, \(app.badgeCount) unread" : "Activity")
-
-                Button {
-                    app.isSettingsPresented = true
-                } label: {
-                    Image(systemName: "gearshape")
-                }
-                .accessibilityLabel("Settings")
-            }
+    var body: some View {
+        let button = Button {
+            app.isSettingsPresented = true
+        } label: {
+            Image(systemName: "gearshape")
+                .font(.system(size: 20, weight: .regular))
+                .foregroundStyle(NagiTheme.accent)
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
         }
-    }
-}
+        .buttonStyle(.plain)
+        .accessibilityLabel("Settings")
 
-private struct ScrollBarVisibilityModifier: ViewModifier {
-    @Binding var isVisible: Bool
-    @State private var lastAnchorY: CGFloat = 0
-    @State private var lastToggleDate: Date = .distantPast
-
-    func body(content: Content) -> some View {
-        content
-            .onScrollGeometryChange(for: ScrollMetrics.self) { geo in
-                ScrollMetrics(
-                    offsetY: geo.contentOffset.y + geo.contentInsets.top,
-                    contentHeight: geo.contentSize.height,
-                    containerHeight: geo.containerSize.height
-                )
-            } action: { old, new in
-                let y = new.offsetY
-                if y <= 12 {
-                    lastAnchorY = max(0, y)
-                    if !isVisible {
-                        lastToggleDate = Date()
-                        withAnimation(.easeInOut(duration: 0.22)) {
-                            isVisible = true
-                        }
-                    }
-                    return
-                }
-
-                // Ignore bottom rubber-band overscroll.
-                let maxScroll = max(0, new.contentHeight - new.containerHeight)
-                if maxScroll > 0 && y > maxScroll + 2 {
-                    return
-                }
-
-                // Cooldown prevents inset changes from the bar hiding/showing from re-triggering.
-                if Date().timeIntervalSince(lastToggleDate) < 0.35 {
-                    lastAnchorY = y
-                    return
-                }
-
-                let delta = y - old.offsetY
-                if delta > 0 {
-                    if y - lastAnchorY > 18 {
-                        if isVisible {
-                            lastToggleDate = Date()
-                            withAnimation(.easeInOut(duration: 0.22)) {
-                                isVisible = false
-                            }
-                        }
-                        lastAnchorY = y
-                    }
-                } else if delta < 0 {
-                    if lastAnchorY - y > 12 {
-                        if !isVisible {
-                            lastToggleDate = Date()
-                            withAnimation(.easeInOut(duration: 0.22)) {
-                                isVisible = true
-                            }
-                        }
-                        lastAnchorY = y
-                    }
-                }
-            }
-    }
-}
-
-extension View {
-    func nagiTopBarActions() -> some View {
-        modifier(NagiTopBarActionsModifier())
-    }
-
-    func hideNavBarOnScroll(_ isVisible: Binding<Bool>) -> some View {
-        modifier(ScrollBarVisibilityModifier(isVisible: isVisible))
+        if #available(iOS 26.0, *) {
+            button
+                .glassEffect(.regular.interactive(), in: .circle)
+        } else {
+            button
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
+        }
     }
 }

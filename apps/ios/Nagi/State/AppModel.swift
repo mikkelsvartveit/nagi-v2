@@ -6,6 +6,7 @@ enum MainTab: String, Hashable, CaseIterable {
     case feed
     case search
     case create
+    case activity
     case profile
 }
 
@@ -53,7 +54,6 @@ final class AppModel {
     var appearance: AppearanceMode
 
     var selectedTab: MainTab = .feed
-    var isActivityPresented = false
     var isSettingsPresented = false
     var lightbox: LightboxPresentation?
 
@@ -175,7 +175,6 @@ final class AppModel {
         feedPosts = []
         activity = nil
         myProfile = nil
-        isActivityPresented = false
         isSettingsPresented = false
         selectedTab = .feed
         phase = .signedOut
