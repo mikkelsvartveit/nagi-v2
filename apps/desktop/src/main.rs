@@ -30,11 +30,11 @@ fn on_key(s: &mut AppState, ev: &KeyEvent, _tx: &mut Tx) -> bool {
             return true;
         }
         if ev.is_command('4') {
-            s.navigate_tab(Route::Activity);
+            s.navigate_tab(Route::Profile);
             return true;
         }
-        if ev.is_command('5') {
-            s.navigate_tab(Route::Profile);
+        if ev.is_command(',') {
+            s.navigate_tab(Route::Settings);
             return true;
         }
         if ev.is_command('r') {
@@ -95,6 +95,7 @@ fn make_spec() -> AppSpec<AppState> {
         ("search", |s| s.load_demo_scene(Route::Search, ThemeMode::Light)),
         ("create", |s| s.load_demo_scene(Route::Create, ThemeMode::Light)),
         ("activity", |s| s.load_demo_scene(Route::Activity, ThemeMode::Light)),
+        ("settings", |s| s.load_demo_scene(Route::Settings, ThemeMode::Light)),
         ("profile", |s| s.load_demo_scene(Route::Profile, ThemeMode::Light)),
         ("profile-dark", |s| s.load_demo_scene(Route::Profile, ThemeMode::Dark)),
     ];
@@ -148,16 +149,22 @@ mod tests {
         let mut rt = demo_runtime(Route::Feed, false);
         assert_eq!(rt.state.route, Route::Feed);
 
-        let (x, y) = rt.find("nav-activity").expect("activity nav item");
+        let (x, y) = rt.find("toolbar-activity").expect("activity toolbar button");
         rt.pointer_down(x, y);
         rt.pointer_up(x, y);
         rt.frame(1.0 / 60.0);
         assert_eq!(rt.state.route, Route::Activity);
 
-        let (x, y) = rt.find("nav-profile").expect("profile nav item");
+        let (x, y) = rt.find("toolbar-settings").expect("settings toolbar button");
         rt.pointer_down(x, y);
         rt.pointer_up(x, y);
         rt.frame(2.0 / 60.0);
+        assert_eq!(rt.state.route, Route::Settings);
+
+        let (x, y) = rt.find("nav-profile").expect("profile nav item");
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.frame(3.0 / 60.0);
         assert_eq!(rt.state.route, Route::Profile);
     }
 

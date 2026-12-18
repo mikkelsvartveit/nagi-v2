@@ -217,29 +217,6 @@ pub fn my_profile_view(s: &AppState, theme: &NagiTheme) -> El {
         ));
     header_card = header_card.child(stats_row);
 
-    let mut settings = col()
-        .w_full()
-        .gap(10.0)
-        .child(setting_row(
-            "setting-public",
-            "Public profile",
-            "Anyone can follow you without approval",
-            user.is_public,
-            |s: &mut AppState| s.toggle_public_profile(),
-            theme,
-        ));
-
-    if profile.email_enabled {
-        settings = settings.child(setting_row(
-            "setting-email-posts",
-            "New post emails",
-            "Get an email when someone you follow shares a post",
-            profile.email_new_posts,
-            |s: &mut AppState| s.toggle_email_new_posts(),
-            theme,
-        ));
-    }
-
     let posts_section = profile_posts_section(
         s,
         &profile.posts,
@@ -253,8 +230,130 @@ pub fn my_profile_view(s: &AppState, theme: &NagiTheme) -> El {
         .w_full()
         .gap(20.0)
         .child(header_card)
-        .child(settings)
         .child(posts_section)
+}
+
+pub fn settings_view(s: &AppState, theme: &NagiTheme) -> El {
+    let k = &theme.kit;
+    let c = &k.c;
+
+    let Some(profile) = &s.my_profile else {
+        if s.my_profile_loading {
+            return col()
+                .w_full()
+                .py(64.0)
+                .items_center()
+                .child(text("Loading settings…").font(k.ty.body).color(theme.subtle_text));
+        }
+        return empty_state(
+            "Settings unavailable",
+            "Refresh to load your account settings.",
+            &ICON_USER,
+            theme,
+        );
+    };
+
+    let user = &profile.user;
+
+    let mut sections = col()
+        .key("settings-page")
+        .w_full()
+        .gap(12.0)
+        .child(setting_row(
+            "setting-public",
+            "Public profile",
+            "Anyone can follow you without approval",
+            user.is_public,
+            |s: &mut AppState| s.toggle_public_profile(),
+            theme,
+        ));
+
+    if profile.email_enabled {
+        sections = sections.child(setting_row(
+            "setting-email-posts",
+            "New post emails",
+            "Get an email when someone you follow shares a post",
+            profile.email_new_posts,
+            |s: &mut AppState| s.toggle_email_new_posts(),
+            theme,
+        ));
+    }
+
+    let appearance_card = row()
+        .key("setting-appearance")
+        .w_full()
+        .px(16.0)
+        .py(14.0)
+        .gap(16.0)
+        .items_center()
+        .justify_between()
+        .radius(12.0)
+        .fill(theme.card_bg)
+        .border(1.0, theme.card_border)
+        .child(
+            col()
+                .grow(1.0)
+                .shrink()
+                .gap(2.0)
+                .child(text("Appearance").font(k.ty.ui_medium).color(c.text_base))
+                .child(
+                    text("Choose how Nagi looks on this Mac")
+                        .font(k.ty.small)
+                        .color(theme.subtle_text),
+                ),
+        )
+        .child(
+            Button::new(s.config.theme.label())
+                .variant(ButtonVariant::Outline)
+                .control_size(ControlSize::Regular)
+                .on_press(|s: &mut AppState| s.cycle_theme())
+                .build(k)
+                .key("settings-theme-btn"),
+        );
+
+    let server_label = s
+        .config
+        .base_url
+        .trim_start_matches("https://")
+        .trim_start_matches("http://");
+
+    let account_card = row()
+        .key("setting-account")
+        .w_full()
+        .px(16.0)
+        .py(14.0)
+        .gap(16.0)
+        .items_center()
+        .justify_between()
+        .radius(12.0)
+        .fill(theme.card_bg)
+        .border(1.0, theme.card_border)
+        .child(
+            col()
+                .grow(1.0)
+                .shrink()
+                .gap(2.0)
+                .child(
+                    text(format!("Signed in as @{}", user.username))
+                        .font(k.ty.ui_medium)
+                        .color(c.text_base),
+                )
+                .child(
+                    text(format!("Connected to {server_label}"))
+                        .font(k.ty.small)
+                        .color(theme.subtle_text),
+                ),
+        )
+        .child(
+            Button::new("Sign out")
+                .variant(ButtonVariant::Outline)
+                .control_size(ControlSize::Regular)
+                .on_press(|s: &mut AppState| s.sign_out())
+                .build(k)
+                .key("settings-sign-out-btn"),
+        );
+
+    sections.child(appearance_card).child(account_card)
 }
 
 pub fn user_profile_view(s: &AppState, theme: &NagiTheme, _username: &str) -> El {

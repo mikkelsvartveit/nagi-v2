@@ -18,6 +18,7 @@ pub enum Route {
     Search,
     Create,
     Activity,
+    Settings,
     Profile,
     Followers,
     Following,
@@ -509,7 +510,7 @@ impl AppState {
         match route {
             Route::Feed => self.fetch_feed(),
             Route::Activity => self.fetch_activity(),
-            Route::Profile => self.fetch_my_profile(),
+            Route::Profile | Route::Settings => self.fetch_my_profile(),
             Route::Followers => self.fetch_followers(),
             Route::Following => self.fetch_following(),
             Route::UserProfile(username) => self.fetch_user_profile(username.clone()),

@@ -174,22 +174,10 @@ pub static ICON_REFRESH: Icon = Icon {
     body: r#"<path d="M15.5 10A5.5 5.5 0 1 1 13.8 6M15.5 4.2V6.8H12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>"#,
 };
 
-pub static ICON_LOG_OUT: Icon = Icon {
-    name: "nagi-log-out",
-    view: 20.0,
-    body: r#"<path d="M8.5 4.2H5.2C4.6 4.2 4.2 4.6 4.2 5.2V14.8C4.2 15.4 4.6 15.8 5.2 15.8H8.5M12.2 6.8L15.8 10L12.2 13.2M15.4 10H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>"#,
-};
-
 pub static ICON_LOCK: Icon = Icon {
     name: "nagi-lock",
     view: 20.0,
     body: r#"<rect x="4.5" y="9" width="11" height="7.5" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M7 9V6.8C7 5.1 8.3 3.8 10 3.8C11.7 3.8 13 5.1 13 6.8V9" stroke="currentColor" stroke-width="1.5" fill="none"/>"#,
-};
-
-pub static ICON_SUN_MOON: Icon = Icon {
-    name: "nagi-theme",
-    view: 20.0,
-    body: r#"<circle cx="10" cy="10" r="5.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M10 4.5A5.5 5.5 0 0 1 10 15.5Z" fill="currentColor"/>"#,
 };
 
 pub static ICON_IMAGE_PLUS: Icon = Icon {
@@ -214,4 +202,10 @@ pub static ICON_STREAM: Icon = Icon {
     name: "nagi-stream",
     view: 20.0,
     body: r#"<rect x="4" y="4" width="12" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="4" y="11" width="12" height="5" rx="1.2" stroke="currentColor" stroke-width="1.4" fill="none"/>"#,
+};
+
+pub static ICON_SETTINGS: Icon = Icon {
+    name: "nagi-settings",
+    view: 20.0,
+    body: r#"<circle cx="10" cy="10" r="2.6" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M10 3.4V5.1M10 14.9V16.6M3.4 10H5.1M14.9 10H16.6M5.3 5.3L6.5 6.5M13.5 13.5L14.7 14.7M14.7 5.3L13.5 6.5M6.5 13.5L5.3 14.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="10" r="5.3" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.6 2.1" fill="none"/>"#,
 };
