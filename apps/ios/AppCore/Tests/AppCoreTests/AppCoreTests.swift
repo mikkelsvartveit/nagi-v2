@@ -122,7 +122,7 @@ struct FormatterTests {
             id: "p1",
             images: [
                 PostImage(key: "a", width: 1000, height: 500),
-                PostImage(key: "b", width: 1000, height: 1250),
+                PostImage(key: "b", width: 1000, height: 1500),
             ],
             caption: "",
             location: "",
@@ -131,7 +131,7 @@ struct FormatterTests {
             liked: false,
             shareToken: nil
         )
-        #expect(post.tallestHeightToWidthRatio == 1.25)
+        #expect(post.tallestHeightToWidthRatio == 1.5)
     }
 
     @Test func formatsISODates() {

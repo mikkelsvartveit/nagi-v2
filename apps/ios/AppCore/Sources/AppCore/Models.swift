@@ -108,15 +108,14 @@ public struct PostView: Identifiable, Hashable, Codable, Sendable {
         self.shareToken = shareToken
     }
 
-    /// Height-to-width ratio of the tallest image, clamped to keep portrait photos comfortable on screen.
+    /// Exact height-to-width ratio of the tallest image so it spans edge-to-edge without letterboxing.
     public var tallestHeightToWidthRatio: Double {
-        let raw = images
+        images
             .map { image -> Double in
                 guard image.width > 0, image.height > 0 else { return 1.0 }
                 return Double(image.height) / Double(image.width)
             }
             .max() ?? 1.0
-        return min(max(raw, 0.56), 1.35)
     }
 
     public var formattedLongDate: String {
