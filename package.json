@@ -8,7 +8,7 @@
     "start": "pnpm --filter @nagi/web start",
     "check": "pnpm --filter @nagi/web check",
     "test": "pnpm -r test",
-    "api:gen": "pnpm --filter @nagi/web api:gen && pnpm --filter @nagi/desktop gen",
+    "api:gen": "pnpm --filter @nagi/web api:gen && pnpm --filter @nagi/desktop gen && pnpm --filter @nagi/ios gen",
     "db:generate": "pnpm --filter @nagi/web db:generate",
     "db:migrate": "pnpm --filter @nagi/web db:migrate",
     "db:pull": "pnpm --filter @nagi/web db:pull",

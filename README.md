@@ -11,9 +11,22 @@ cp .env.example apps/web/.env.local
 pnpm install
 pnpm dev          # http://localhost:3017
 pnpm check        # format, lint, typecheck
-pnpm test         # web + desktop tests
+pnpm test         # web + desktop + iOS tests
 pnpm api:gen      # regenerate packages/api-spec/openapi.json
 ```
+
+### iOS app
+
+The native SwiftUI iOS app lives in `apps/ios/` with networking and domain logic in the local `AppCore` SwiftPM package:
+
+```bash
+cd apps/ios
+xcodegen generate             # generates Nagi.xcodeproj from project.yml
+swift test --package-path AppCore
+open Nagi.xcodeproj           # run on simulator or device
+```
+
+Pass `--demo` as a launch argument in Xcode to preview the app offline with sample photography.
 
 ### Desktop app
 
