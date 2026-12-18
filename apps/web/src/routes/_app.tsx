@@ -38,7 +38,7 @@ function AppLayout() {
     <img
       src={mediaUrl(viewer.image)}
       alt="Profile"
-      className="h-6 w-6 rounded-full object-cover group-data-[status=active]:ring-2 group-data-[status=active]:ring-primary"
+      className="rounded-full object-cover group-data-[status=active]:ring-2 group-data-[status=active]:ring-primary"
     />
   ) : (
     <CircleUser />
@@ -123,7 +123,7 @@ function SidebarLink({ to, label, icon }: { to: PrimaryRoute; label: string; ico
       activeOptions={{ exact: to !== "/profile" }}
       className={cn(
         "group text-muted-foreground hover:bg-accent hover:text-foreground flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-        "data-[status=active]:bg-accent data-[status=active]:text-primary [&_svg]:h-5 [&_svg]:w-5 [&_svg]:shrink-0",
+        "data-[status=active]:bg-accent data-[status=active]:text-primary [&_img]:h-5 [&_img]:w-5 [&_img]:shrink-0 [&_svg]:h-5 [&_svg]:w-5 [&_svg]:shrink-0",
       )}
     >
       {icon}
@@ -139,7 +139,7 @@ function BottomNavLink({ to, label, icon }: { to: PrimaryRoute; label: string; i
       activeOptions={{ exact: to !== "/profile" }}
       className={cn(
         "group text-muted-foreground flex flex-1 flex-col items-center gap-1",
-        "data-[status=active]:text-primary [&_svg]:h-6 [&_svg]:w-6 [&_svg]:shrink-0",
+        "data-[status=active]:text-primary [&_img]:h-6 [&_img]:w-6 [&_img]:shrink-0 [&_svg]:h-6 [&_svg]:w-6 [&_svg]:shrink-0",
       )}
     >
       {icon}
