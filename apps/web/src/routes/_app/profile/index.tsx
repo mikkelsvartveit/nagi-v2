@@ -106,25 +106,34 @@ function Profile() {
         <p className="text-muted-foreground mt-1 text-sm">{user.name ? `@${user.username}` : ""}</p>
       </div>
 
+      {!editing && user.bio && (
+        <p className="text-foreground mx-auto mt-2 max-w-xs text-center">{user.bio}</p>
+      )}
+
+      <div className="mt-5 flex justify-center gap-2">
+        <Stat value={postCount} label="Posts" />
+        <Link to="/profile/followers" className="hover:opacity-70">
+          <Stat value={followersCount} label="Followers" />
+        </Link>
+        <Link to="/profile/following" className="hover:opacity-70">
+          <Stat value={followingCount} label="Following" />
+        </Link>
+      </div>
+
       {!editing ? (
-        <>
-          {user.bio && (
-            <p className="text-foreground mx-auto mt-2 max-w-xs text-center">{user.bio}</p>
-          )}
-          <div className="mt-3 text-center">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setEditName(user.name);
-                setEditBio(user.bio);
-                setEditing(true);
-              }}
-            >
-              Edit profile
-            </Button>
-          </div>
-        </>
+        <div className="mt-4 text-center">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setEditName(user.name);
+              setEditBio(user.bio);
+              setEditing(true);
+            }}
+          >
+            Edit profile
+          </Button>
+        </div>
       ) : (
         <div className="mx-auto mt-4 max-w-xs space-y-3">
           <div>
@@ -171,16 +180,6 @@ function Profile() {
       )}
 
       {error && <p className="text-destructive mt-3 text-center text-sm">{error}</p>}
-
-      <div className="mt-6 flex justify-center gap-2">
-        <Stat value={postCount} label="Posts" />
-        <Link to="/profile/followers" className="hover:opacity-70">
-          <Stat value={followersCount} label="Followers" />
-        </Link>
-        <Link to="/profile/following" className="hover:opacity-70">
-          <Stat value={followingCount} label="Following" />
-        </Link>
-      </div>
 
       {posts.length === 0 ? (
         <EmptyStateCard
