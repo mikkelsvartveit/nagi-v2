@@ -18,3 +18,8 @@ data
 apps/desktop/target
 apps/desktop/dist
 apps/desktop/.rune
+apps/ios/*.xcodeproj
+apps/ios/build
+apps/ios/DerivedData
+apps/ios/AppCore/.build
+apps/ios/AppCore/.swiftpm
