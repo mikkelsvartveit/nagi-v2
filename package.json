@@ -7,23 +7,14 @@
     "build": "pnpm --filter @nagi/web build",
     "start": "pnpm --filter @nagi/web start",
     "check": "pnpm --filter @nagi/web check",
+    "lint": "pnpm --filter @nagi/web lint",
+    "format": "pnpm --filter @nagi/web format",
     "test": "pnpm -r test",
     "api:gen": "pnpm --filter @nagi/web api:gen && pnpm --filter @nagi/ios gen",
     "db:generate": "pnpm --filter @nagi/web db:generate",
     "db:migrate": "pnpm --filter @nagi/web db:migrate",
     "db:pull": "pnpm --filter @nagi/web db:pull",
-    "db:studio": "pnpm --filter @nagi/web db:studio",
-    "prepare": "vp config"
+    "db:studio": "pnpm --filter @nagi/web db:studio"
   },
-  "devDependencies": {
-    "vite": "catalog:",
-    "vite-plus": "catalog:"
-  },
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "12.18.0",
-      "onFail": "download"
-    }
-  }
+  "packageManager": "pnpm@12.18.0"
 }

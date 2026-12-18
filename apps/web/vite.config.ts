@@ -1,35 +1,34 @@
-import { defineConfig, lazyPlugins } from "vite-plus";
-import { devtools } from "@tanstack/devtools-vite";
+import { defineConfig } from 'vitest/config';
+import tailwindcss from '@tailwindcss/vite';
+import adapter from '@sveltejs/adapter-node';
+import { sveltekit } from '@sveltejs/kit/vite';
 
-import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-
-import viteReact from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
-import { nitro } from "nitro/vite";
-
-const config = defineConfig({
-  staged: {
-    "*": "vp check --fix",
-  },
-  fmt: { ignorePatterns: ["src/routeTree.gen.ts", "drizzle/meta"] },
-  lint: {
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-    rules: { "vite-plus/prefer-vite-plus-imports": "error" },
-    options: { typeAware: true, typeCheck: true },
-  },
-  resolve: { tsconfigPaths: true },
-  // App plugins keep Vite servers alive after tests finish; unit tests don't need them.
-  plugins: lazyPlugins(() =>
-    process.env.VITEST
-      ? []
-      : [
-          devtools(),
-          nitro({ rollupConfig: { external: [/^@sentry\//] } }),
-          tailwindcss(),
-          tanstackStart(),
-          viteReact(),
-        ],
-  ),
+export default defineConfig({
+	plugins: [
+		tailwindcss(),
+		sveltekit({
+			compilerOptions: {
+				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+				runes: ({ filename }) =>
+					filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
+				experimental: { async: true }
+			},
+			adapter: adapter(),
+			experimental: { remoteFunctions: true }
+		})
+	],
+	test: {
+		expect: { requireAssertions: true },
+		projects: [
+			{
+				extends: './vite.config.ts',
+				test: {
+					name: 'server',
+					environment: 'node',
+					include: ['src/**/*.{test,spec}.{js,ts}'],
+					exclude: ['src/**/*.svelte.{test,spec}.{js,ts}']
+				}
+			}
+		]
+	}
 });
-
-export default config;

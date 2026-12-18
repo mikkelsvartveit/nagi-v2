@@ -2,7 +2,7 @@
 
 A back-to-basics, mobile-first photo-sharing social media app. Share posts with up to 10 photos, like posts, and follow friends; private accounts approve follow requests.
 
-Built with TanStack Start, Drizzle (SQLite), Better Auth and Tailwind. This is a port of [mikkelsvartveit/nagi](https://github.com/mikkelsvartveit/nagi) (SvelteKit + PocketBase).
+Built with SvelteKit 3, Drizzle (SQLite), Better Auth, Hono OpenAPI, Bits UI, and Tailwind CSS. This is a port of [mikkelsvartveit/nagi](https://github.com/mikkelsvartveit/nagi) (SvelteKit + PocketBase).
 
 ## Development
 
@@ -10,7 +10,8 @@ Built with TanStack Start, Drizzle (SQLite), Better Auth and Tailwind. This is a
 cp .env.example apps/web/.env.local
 pnpm install
 pnpm dev          # http://localhost:3017
-pnpm check        # format, lint, typecheck
+pnpm check        # svelte-check --tsgo
+pnpm lint         # prettier + eslint
 pnpm test         # web + iOS tests
 pnpm api:gen      # regenerate packages/api-spec/openapi.json
 ```
@@ -64,7 +65,7 @@ Keep `BETTER_AUTH_SECRET` the same across restarts, or everyone gets signed out.
 
 ### Without Docker
 
-Requires Node.js 22+ and pnpm.
+Requires Node.js 24+ and pnpm.
 
 ```bash
 pnpm install
@@ -72,7 +73,7 @@ pnpm build
 BETTER_AUTH_URL=https://nagi.example.com BETTER_AUTH_SECRET=... pnpm start
 ```
 
-Run it from the repo root, since migrations are read from `drizzle/`.
+Run it from the repo root (or `apps/web`), since migrations are resolved automatically from `drizzle/`.
 
 ### HTTPS and backups
 

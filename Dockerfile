@@ -1,4 +1,4 @@
-FROM node:22-slim AS build
+FROM node:24-slim AS build
 WORKDIR /app
 RUN npm install -g pnpm@12.18.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
@@ -8,15 +8,18 @@ RUN pnpm install --frozen-lockfile --ignore-scripts && pnpm rebuild
 COPY apps/web apps/web
 COPY packages/api-spec packages/api-spec
 RUN pnpm --filter @nagi/web build
+RUN pnpm --filter @nagi/web deploy --prod --legacy /prod
 
-FROM node:22-slim
+FROM node:24-slim
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000 \
     DATABASE_URL=/data/nagi.db \
     UPLOADS_DIR=/data/uploads
-COPY --from=build /app/apps/web/.output ./.output
+COPY --from=build /prod/node_modules ./node_modules
+COPY --from=build /prod/package.json ./package.json
+COPY --from=build /app/apps/web/build ./build
 COPY --from=build /app/apps/web/drizzle ./drizzle
 VOLUME /data
 EXPOSE 3000
-CMD ["node", ".output/server/index.mjs"]
+CMD ["node", "build"]

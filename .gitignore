@@ -4,13 +4,9 @@ dist
 dist-ssr
 *.local
 .env
-.nitro
-.tanstack
-.wrangler
-.output
-.vinxi
-__unconfig*
-todos.json
+.svelte-kit
+apps/web/build
+.migration-backup
 data
 *.db
 *.db-shm
