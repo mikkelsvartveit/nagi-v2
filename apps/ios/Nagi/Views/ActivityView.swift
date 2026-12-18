@@ -3,6 +3,9 @@ import SwiftUI
 
 struct ActivityView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+    var isSheet: Bool = false
+
     @State private var path = NavigationPath()
     @State private var busyFollowIds: Set<String> = []
     @State private var busyFollowUserIds: Set<String> = []
@@ -54,6 +57,14 @@ struct ActivityView: View {
                 }
             }
             .navigationTitle("Activity")
+            .navigationBarTitleDisplayMode(isSheet ? .inline : .large)
+            .toolbar {
+                if isSheet {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }
+                    }
+                }
+            }
             .task {
                 await app.refreshActivity(markRead: true)
             }

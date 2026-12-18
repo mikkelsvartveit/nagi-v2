@@ -12,21 +12,24 @@ struct MainTabView: View {
                 FeedView()
             }
 
-            Tab("Activity", systemImage: "bell", value: MainTab.activity) {
-                ActivityView()
+            Tab("Search", systemImage: "magnifyingglass", value: MainTab.search) {
+                SearchView()
             }
-            .badge(app.badgeCount)
+
+            Tab("Create", systemImage: "plus.app", value: MainTab.create) {
+                CreatePostView()
+            }
 
             Tab("Profile", systemImage: "person.crop.circle", value: MainTab.profile) {
                 ProfileView()
             }
-
-            Tab("Search", systemImage: "magnifyingglass", value: MainTab.search, role: .search) {
-                SearchView()
-            }
         }
-        .sheet(isPresented: $app.isComposerPresented) {
-            CreatePostSheet()
+        .tabViewStyle(.sidebarAdaptable)
+        .sheet(isPresented: $app.isActivityPresented) {
+            ActivityView(isSheet: true)
+        }
+        .sheet(isPresented: $app.isSettingsPresented) {
+            SettingsSheet()
         }
         .fullScreenCover(item: $app.lightbox) { presentation in
             PhotoLightboxView(presentation: presentation)
@@ -44,5 +47,40 @@ struct MainTabView: View {
         } message: {
             Text(app.statusMessage ?? "")
         }
+    }
+}
+
+private struct NagiTopBarActionsModifier: ViewModifier {
+    @Environment(AppModel.self) private var app
+
+    func body(content: Content) -> some View {
+        content.toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button {
+                    app.isActivityPresented = true
+                } label: {
+                    Image(systemName: app.badgeCount > 0 ? "bell.badge" : "bell")
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(
+                            app.badgeCount > 0 ? Color.red : NagiTheme.accent,
+                            NagiTheme.accent
+                        )
+                }
+                .accessibilityLabel(app.badgeCount > 0 ? "Activity, \(app.badgeCount) unread" : "Activity")
+
+                Button {
+                    app.isSettingsPresented = true
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityLabel("Settings")
+            }
+        }
+    }
+}
+
+extension View {
+    func nagiTopBarActions() -> some View {
+        modifier(NagiTopBarActionsModifier())
     }
 }

@@ -9,9 +9,8 @@ private struct PickedPhoto: Identifiable {
     let upload: UploadImage
 }
 
-struct CreatePostSheet: View {
+struct CreatePostView: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.dismiss) private var dismiss
 
     @State private var photos: [PickedPhoto] = []
     @State private var pickerItems: [PhotosPickerItem] = []
@@ -118,33 +117,37 @@ struct CreatePostSheet: View {
                             .foregroundStyle(.red)
                     }
                 }
-            }
-            .navigationTitle("New Post")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                        .disabled(isUploading)
-                }
-                ToolbarItem(placement: .confirmationAction) {
+
+                Section {
                     Button {
                         Task { await publish() }
                     } label: {
-                        if isUploading {
-                            ProgressView()
-                        } else {
-                            Text("Share").fontWeight(.semibold)
+                        HStack {
+                            Spacer()
+                            if isUploading {
+                                ProgressView()
+                                    .tint(.white)
+                            } else {
+                                Text("Share Post")
+                                    .fontWeight(.semibold)
+                            }
+                            Spacer()
                         }
+                        .padding(.vertical, 4)
                     }
+                    .buttonStyle(.borderedProminent)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                     .disabled(photos.isEmpty || isUploading)
                 }
             }
+            .navigationTitle("Create")
+            .nagiTopBarActions()
             .onChange(of: pickerItems) { _, newItems in
                 guard !newItems.isEmpty else { return }
                 Task { await loadPickedItems(newItems) }
             }
         }
-        .interactiveDismissDisabled(isUploading)
     }
 
     private func photoTile(_ photo: PickedPhoto, index: Int) -> some View {
@@ -278,12 +281,13 @@ struct CreatePostSheet: View {
                     }
                 }
             )
+            photos = []
+            caption = ""
+            location = ""
             await app.afterPostCreated()
             app.selectedTab = .feed
-            dismiss()
         } catch let error as NagiError where error == .unauthorized {
             app.handleUnauthorized()
-            dismiss()
         } catch {
             errorMessage = error.localizedDescription
         }

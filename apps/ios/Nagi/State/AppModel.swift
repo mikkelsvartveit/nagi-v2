@@ -4,9 +4,9 @@ import UIKit
 
 enum MainTab: String, Hashable, CaseIterable {
     case feed
-    case activity
-    case profile
     case search
+    case create
+    case profile
 }
 
 struct UserRoute: Hashable {
@@ -53,7 +53,7 @@ final class AppModel {
     var appearance: AppearanceMode
 
     var selectedTab: MainTab = .feed
-    var isComposerPresented = false
+    var isActivityPresented = false
     var isSettingsPresented = false
     var lightbox: LightboxPresentation?
 
@@ -175,6 +175,7 @@ final class AppModel {
         feedPosts = []
         activity = nil
         myProfile = nil
+        isActivityPresented = false
         isSettingsPresented = false
         selectedTab = .feed
         phase = .signedOut

@@ -62,15 +62,8 @@ struct FeedView: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        app.isComposerPresented = true
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                    .accessibilityLabel("New post")
-                }
             }
+            .nagiTopBarActions()
             .navigationDestination(for: UserRoute.self) { route in
                 UserProfileView(username: route.username)
             }

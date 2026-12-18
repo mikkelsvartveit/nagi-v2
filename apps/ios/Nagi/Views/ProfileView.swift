@@ -24,8 +24,6 @@ struct ProfileView: View {
     ]
 
     var body: some View {
-        @Bindable var app = app
-
         NavigationStack {
             Group {
                 if app.isProfileLoading && app.myProfile == nil {
@@ -94,30 +92,11 @@ struct ProfileView: View {
             .background(Color(.systemBackground))
             .navigationTitle(app.myProfile?.user.username ?? "Profile")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItemGroup(placement: .primaryAction) {
-                    Button {
-                        app.isComposerPresented = true
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                    .accessibilityLabel("New post")
-
-                    Button {
-                        app.isSettingsPresented = true
-                    } label: {
-                        Image(systemName: "gearshape")
-                    }
-                    .accessibilityLabel("Settings")
-                }
-            }
+            .nagiTopBarActions()
             .sheet(isPresented: $isEditPresented) {
                 if let user = app.myProfile?.user {
                     EditProfileSheet(user: user)
                 }
-            }
-            .sheet(isPresented: $app.isSettingsPresented) {
-                SettingsSheet()
             }
             .onChange(of: avatarPickerItem) { _, newItem in
                 guard let newItem else { return }
