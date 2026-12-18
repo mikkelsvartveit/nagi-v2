@@ -15,12 +15,24 @@ export const Route = createFileRoute("/_app")({
   component: AppLayout,
 });
 
-type PrimaryRoute = "/home" | "/search" | "/create" | "/profile";
+type PrimaryRoute = "/home" | "/search" | "/create" | "/activity" | "/profile";
 
 function AppLayout() {
   const { viewer } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const showTopActions = pathname !== "/search" && pathname !== "/create";
+  const showSettingsAction =
+    pathname !== "/search" && pathname !== "/create" && pathname !== "/activity";
+
+  const activityIcon = (
+    <span className="relative inline-flex">
+      <Bell />
+      {viewer.badgeCount > 0 && (
+        <span className="absolute -top-1 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
+          {viewer.badgeCount > 99 ? "99+" : viewer.badgeCount}
+        </span>
+      )}
+    </span>
+  );
 
   const profileIcon = viewer.image ? (
     <img
@@ -36,6 +48,7 @@ function AppLayout() {
     { to: "/home", label: "Feed", icon: <House /> },
     { to: "/search", label: "Search", icon: <Search /> },
     { to: "/create", label: "Create", icon: <SquarePlus /> },
+    { to: "/activity", label: "Activity", icon: activityIcon },
     { to: "/profile", label: "Profile", icon: profileIcon },
   ];
 
@@ -57,41 +70,29 @@ function AppLayout() {
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header
-          role="presentation"
-          onClick={(e) => {
-            if ((e.target as HTMLElement).closest("button, a")) return;
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          className="bg-background/95 sticky top-0 z-30 border-b backdrop-blur supports-[backdrop-filter]:bg-background/80"
-        >
-          <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4 md:max-w-none md:px-6">
-            <Link to="/home" className="flex items-center gap-2 md:invisible">
-              <img src="/favicon.svg" alt="Nagi logo" className="h-7 w-7" />
-              <span className="font-semibold">Nagi</span>
-            </Link>
+        {showSettingsAction && (
+          <header className="bg-background border-b">
+            <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4 md:max-w-none md:px-6">
+              <Link to="/home" className="flex items-center gap-2 md:invisible">
+                <img src="/favicon.svg" alt="Nagi logo" className="h-7 w-7" />
+                <span className="font-semibold">Nagi</span>
+              </Link>
 
-            {showTopActions && (
-              <div className="flex items-center gap-1">
-                <TopActionLink
-                  to="/activity"
-                  label="Activity"
-                  icon={
-                    <span className="relative inline-flex">
-                      <Bell />
-                      {viewer.badgeCount > 0 && (
-                        <span className="absolute -top-1 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
-                          {viewer.badgeCount > 99 ? "99+" : viewer.badgeCount}
-                        </span>
-                      )}
-                    </span>
-                  }
-                />
-                <TopActionLink to="/settings" label="Settings" icon={<Settings />} />
-              </div>
-            )}
-          </div>
-        </header>
+              <Link
+                to="/settings"
+                activeOptions={{ exact: true }}
+                aria-label="Settings"
+                title="Settings"
+                className={cn(
+                  "text-muted-foreground hover:bg-accent hover:text-foreground inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors",
+                  "data-[status=active]:bg-accent data-[status=active]:text-primary [&_svg]:h-5 [&_svg]:w-5",
+                )}
+              >
+                <Settings />
+              </Link>
+            </div>
+          </header>
+        )}
 
         <main className="flex-1">
           <div className="mx-auto max-w-lg px-4 pb-12">
@@ -143,31 +144,6 @@ function BottomNavLink({ to, label, icon }: { to: PrimaryRoute; label: string; i
     >
       {icon}
       <span className="text-xs">{label}</span>
-    </Link>
-  );
-}
-
-function TopActionLink({
-  to,
-  label,
-  icon,
-}: {
-  to: "/activity" | "/settings";
-  label: string;
-  icon: ReactNode;
-}) {
-  return (
-    <Link
-      to={to}
-      activeOptions={{ exact: true }}
-      aria-label={label}
-      title={label}
-      className={cn(
-        "text-muted-foreground hover:bg-accent hover:text-foreground inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors",
-        "data-[status=active]:bg-accent data-[status=active]:text-primary [&_svg]:h-5 [&_svg]:w-5",
-      )}
-    >
-      {icon}
     </Link>
   );
 }
