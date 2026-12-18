@@ -16,7 +16,7 @@ struct ProfileView: View {
     @State private var isEditPresented = false
     @State private var avatarPickerItem: PhotosPickerItem?
     @State private var isUploadingAvatar = false
-    @State private var showTopActions = true
+    @State private var isNavBarVisible = true
 
     private let gridColumns = [
         GridItem(.flexible(), spacing: 2),
@@ -46,7 +46,7 @@ struct ProfileView: View {
                         VStack(spacing: 0) {
                             profileHeader(profile)
                                 .padding(.horizontal, 20)
-                                .padding(.top, 52)
+                                .padding(.top, 16)
                                 .padding(.bottom, 20)
 
                             if profile.posts.isEmpty {
@@ -85,17 +85,17 @@ struct ProfileView: View {
                             }
                         }
                     }
-                    .trackTopActionsVisibility($showTopActions)
+                    .hideNavBarOnScroll($isNavBarVisible)
                     .refreshable {
                         await app.refreshMyProfile()
                     }
                 }
             }
             .background(Color(.systemBackground))
-            .overlay(alignment: .topTrailing) {
-                FloatingUtilityActions(isVisible: showTopActions)
-            }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationTitle(app.myProfile?.user.username ?? "Profile")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarVisibility(isNavBarVisible ? .visible : .hidden, for: .navigationBar)
+            .nagiTopBarActions()
             .sheet(isPresented: $isEditPresented) {
                 if let user = app.myProfile?.user {
                     EditProfileSheet(user: user)

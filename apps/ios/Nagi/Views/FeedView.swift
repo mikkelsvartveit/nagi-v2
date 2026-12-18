@@ -3,79 +3,63 @@ import SwiftUI
 
 struct FeedView: View {
     @Environment(AppModel.self) private var app
-    @State private var showTopActions = true
+    @State private var isNavBarVisible = true
 
     var body: some View {
         NavigationStack {
             Group {
                 if app.isFeedLoading && app.feedPosts.isEmpty {
-                    VStack(spacing: 0) {
-                        brandHeader
-                        Spacer()
-                        ProgressView()
-                        Spacer()
-                    }
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let error = app.feedError, app.feedPosts.isEmpty {
-                    VStack(spacing: 0) {
-                        brandHeader
-                        ContentUnavailableView {
-                            Label("Couldn't Load Feed", systemImage: "wifi.exclamationmark")
-                        } description: {
-                            Text(error)
-                        } actions: {
-                            Button("Try Again") {
-                                Task { await app.refreshFeed() }
-                            }
-                            .buttonStyle(.borderedProminent)
+                    ContentUnavailableView {
+                        Label("Couldn't Load Feed", systemImage: "wifi.exclamationmark")
+                    } description: {
+                        Text(error)
+                    } actions: {
+                        Button("Try Again") {
+                            Task { await app.refreshFeed() }
                         }
+                        .buttonStyle(.borderedProminent)
                     }
                 } else if app.feedPosts.isEmpty {
-                    ScrollView {
-                        brandHeader
-                        ContentUnavailableView {
-                            Label("Your Feed Is Empty", systemImage: "photo.on.rectangle.angled")
-                        } description: {
-                            Text("Follow friends or share your first photo to see posts here.")
-                        } actions: {
-                            Button("Find People") {
-                                app.selectedTab = .search
-                            }
-                            .buttonStyle(.borderedProminent)
+                    ContentUnavailableView {
+                        Label("Your Feed Is Empty", systemImage: "photo.on.rectangle.angled")
+                    } description: {
+                        Text("Follow friends or share your first photo to see posts here.")
+                    } actions: {
+                        Button("Find People") {
+                            app.selectedTab = .search
                         }
-                        .padding(.top, 48)
-                    }
-                    .refreshable {
-                        await app.refreshFeed()
+                        .buttonStyle(.borderedProminent)
                     }
                 } else {
                     ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 0) {
-                            brandHeader
-                                .padding(.bottom, 12)
-
+                        LazyVStack(spacing: 28) {
                             ForEach(app.feedPosts) { post in
                                 PostCardView(post: post)
-                                    .padding(.bottom, 28)
                                 if post.id != app.feedPosts.last?.id {
                                     Divider()
                                         .padding(.horizontal, 16)
-                                        .padding(.bottom, 28)
                                 }
                             }
                         }
+                        .padding(.top, 12)
                         .padding(.bottom, 32)
                     }
-                    .trackTopActionsVisibility($showTopActions)
+                    .hideNavBarOnScroll($isNavBarVisible)
                     .refreshable {
                         await app.refreshFeed()
                     }
                 }
             }
             .background(Color(.systemBackground))
-            .overlay(alignment: .topTrailing) {
-                FloatingUtilityActions(isVisible: showTopActions)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarVisibility(isNavBarVisible ? .visible : .hidden, for: .navigationBar)
+            .toolbar {
+                leadingBrandItem
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .nagiTopBarActions()
             .navigationDestination(for: UserRoute.self) { route in
                 UserProfileView(username: route.username)
             }
@@ -85,18 +69,26 @@ struct FeedView: View {
         }
     }
 
-    private var brandHeader: some View {
-        HStack(spacing: 9) {
-            NagiLogoMark(size: 30)
+    @ToolbarContentBuilder
+    private var leadingBrandItem: some ToolbarContent {
+        let label = HStack(spacing: 8) {
+            NagiLogoMark(size: 28)
             Text("Nagi")
-                .font(.title2.weight(.bold))
+                .font(.title3.weight(.bold))
                 .foregroundStyle(.primary)
-            Spacer()
         }
-        .frame(height: 44)
-        .padding(.horizontal, 16)
-        .padding(.top, 4)
-        .padding(.bottom, 4)
+        .fixedSize()
         .accessibilityElement(children: .combine)
+
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: .topBarLeading) {
+                label
+            }
+            .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .topBarLeading) {
+                label
+            }
+        }
     }
 }
