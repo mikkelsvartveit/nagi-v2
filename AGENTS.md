@@ -15,8 +15,8 @@ Monorepo with pnpm workspaces:
   - `src/hooks.server.ts` – runs Drizzle migrations on startup (`init`) and handles Better Auth sessions/cookies (`svelteKitHandler`).
   - `src/lib/server/db/schema.ts` – tables. Migrations live in `drizzle/` and run on startup (`src/lib/server/db/index.ts`). Generate with `pnpm db:generate`; never use `drizzle-kit push`.
   - `src/lib/server/nagi.ts` – all domain logic and authorization (who can see/like/follow what), as plain functions taking `db`. Tested in `src/lib/server/nagi.test.ts`.
-  - `src/api/` – Hono OpenAPI v1 REST API (`/api/v1/...`) for native/external clients, forwarded from `src/routes/api/v1/[...path]/+server.ts` and sharing all domain logic in `src/lib/server/nagi.ts`. Exported to `packages/api-spec/openapi.json` via `pnpm api:gen` (native Node 24).
-  - `src/lib/nagi.remote.ts` – SvelteKit remote functions (`query`, `command`) for the web UI, calling `src/lib/server/nagi.ts` directly with `event.locals.user` and single-flight refreshes.
+  - `src/api/` – shared Hono OpenAPI v1 REST API (`/api/v1/...`), forwarded from `src/routes/api/v1/[...path]/+server.ts`. Exported to `packages/api-spec/openapi.json` via `pnpm api:gen`.
+  - `src/lib/nagi.remote.ts` – SvelteKit remote functions (`query`, `command`) delegating domain reads and mutations through the shared Hono API with single-flight refreshes.
   - `src/routes/api/posts/+server.ts`, `src/routes/api/avatar/+server.ts` – multipart uploads (cookie or Better Auth Bearer token). `src/routes/media/[...path]/+server.ts` serves processed images, and `src/routes/og/[token]/+server.ts` renders OG share previews.
   - `src/lib/server/auth.ts` – Better Auth config with `username`, `bearer()`, and `sveltekitCookies(getRequestEvent)` (last). When email is configured, sign-in requires a verified email and password reset is available; links are sent via Resend (`src/lib/server/email.ts`).
   - `src/lib/server/post-email.ts` – after a post is created, emails accepted followers with a verified email who haven't turned off `emailNewPosts` (settings toggle, on by default).
