@@ -16,6 +16,7 @@ export const Route = createFileRoute("/_app")({
 });
 
 type PrimaryRoute = "/home" | "/search" | "/create" | "/activity" | "/profile";
+type SidebarRoute = PrimaryRoute | "/settings";
 
 function AppLayout() {
   const { viewer } = Route.useRouteContext();
@@ -66,14 +67,18 @@ function AppLayout() {
             <SidebarLink key={item.to} to={item.to} label={item.label} icon={item.icon} />
           ))}
         </nav>
+
+        <div className="pt-2">
+          <SidebarLink to="/settings" label="Settings" icon={<Settings />} />
+        </div>
       </aside>
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {showSettingsAction && (
-          <header className="bg-background border-b">
-            <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4 md:max-w-none md:px-6">
-              <Link to="/home" className="flex items-center gap-2 md:invisible">
+          <header className="bg-background border-b md:hidden">
+            <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4">
+              <Link to="/home" className="flex items-center gap-2">
                 <img src="/favicon.svg" alt="Nagi logo" className="h-7 w-7" />
                 <span className="font-semibold">Nagi</span>
               </Link>
@@ -116,7 +121,7 @@ function AppLayout() {
   );
 }
 
-function SidebarLink({ to, label, icon }: { to: PrimaryRoute; label: string; icon: ReactNode }) {
+function SidebarLink({ to, label, icon }: { to: SidebarRoute; label: string; icon: ReactNode }) {
   return (
     <Link
       to={to}
