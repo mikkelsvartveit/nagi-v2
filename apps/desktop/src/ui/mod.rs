@@ -172,8 +172,6 @@ fn build_toolbar(s: &AppState, theme: &NagiTheme) -> Toolbar {
         tb = tb.leading(back);
     }
 
-    let badge = s.viewer.as_ref().map(|v| v.badge_count).unwrap_or(0);
-
     let refresh = IconButton::new(&ICON_REFRESH)
         .variant(IconButtonVariant::GhostMuted)
         .help("Refresh")
@@ -181,55 +179,6 @@ fn build_toolbar(s: &AppState, theme: &NagiTheme) -> Toolbar {
         .on_press(|s: &mut AppState| s.refresh_current())
         .build(k)
         .key("toolbar-refresh");
-
-    let mut activity_btn = row()
-        .key("toolbar-activity")
-        .role("button")
-        .label("Activity")
-        .cursor(Cursor::Pointer)
-        .px(8.0)
-        .py(6.0)
-        .gap(5.0)
-        .items_center()
-        .radius(8.0)
-        .fill(if s.route == Route::Activity {
-            theme.accent_soft
-        } else {
-            Color::TRANSPARENT
-        })
-        .hover(k.c.hover)
-        .child(icon(&ICON_BELL, 17.0).color(if s.route == Route::Activity {
-            theme.accent
-        } else {
-            k.c.text_base
-        }))
-        .on_press(|s: &mut AppState| s.navigate_tab(Route::Activity));
-
-    if badge > 0 {
-        let badge_text = if badge > 99 {
-            "99+".to_string()
-        } else {
-            badge.to_string()
-        };
-        activity_btn = activity_btn.child(
-            row()
-                .px(5.0)
-                .h(16.0)
-                .center()
-                .radius(999.0)
-                .fill(theme.heart)
-                .child(
-                    text(badge_text)
-                        .font(TextStyle {
-                            size: 10.5,
-                            weight: 650.0,
-                            line_height: 12.0,
-                            ..k.ty.small_medium
-                        })
-                        .color(Color::WHITE),
-                ),
-        );
-    }
 
     let settings_btn = IconButton::new(&ICON_SETTINGS)
         .variant(if s.route == Route::Settings {
@@ -243,7 +192,7 @@ fn build_toolbar(s: &AppState, theme: &NagiTheme) -> Toolbar {
         .build(k)
         .key("toolbar-settings");
 
-    if matches!(s.route, Route::Search | Route::Create) {
+    if matches!(s.route, Route::Search | Route::Create | Route::Activity) {
         tb = tb.trailing(refresh);
     } else {
         tb = tb.trailing(
@@ -251,7 +200,6 @@ fn build_toolbar(s: &AppState, theme: &NagiTheme) -> Toolbar {
                 .gap(6.0)
                 .items_center()
                 .child(refresh)
-                .child(activity_btn)
                 .child(settings_btn),
         );
     }
@@ -262,6 +210,7 @@ fn build_toolbar(s: &AppState, theme: &NagiTheme) -> Toolbar {
 fn build_sidebar(s: &AppState, theme: &NagiTheme) -> El {
     let k = &theme.kit;
     let c = &k.c;
+    let badge = s.viewer.as_ref().map(|v| v.badge_count).unwrap_or(0);
 
     let brand_header = row()
         .key("sidebar-brand")
@@ -312,6 +261,16 @@ fn build_sidebar(s: &AppState, theme: &NagiTheme) -> El {
             r = r.detail(d);
         }
         r.build(k).key(key)
+    };
+
+    let activity_detail = if badge > 0 {
+        Some(if badge > 99 {
+            "99+".to_string()
+        } else {
+            badge.to_string()
+        })
+    } else {
+        None
     };
 
     let viewer_footer = s.viewer.as_ref().map(|v| {
@@ -386,6 +345,14 @@ fn build_sidebar(s: &AppState, theme: &NagiTheme) -> El {
             s.route == Route::Create,
             Some("⌘N".into()),
             Route::Create,
+        ))
+        .child(nav_item(
+            "nav-activity",
+            "Activity",
+            &ICON_BELL,
+            s.route == Route::Activity,
+            activity_detail,
+            Route::Activity,
         ))
         .child(nav_item(
             "nav-profile",
