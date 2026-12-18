@@ -66,11 +66,8 @@ function AppLayout() {
           {navItems.map((item) => (
             <SidebarLink key={item.to} to={item.to} label={item.label} icon={item.icon} />
           ))}
-        </nav>
-
-        <div className="pt-2">
           <SidebarLink to="/settings" label="Settings" icon={<Settings />} />
-        </div>
+        </nav>
       </aside>
 
       {/* Main Column */}
