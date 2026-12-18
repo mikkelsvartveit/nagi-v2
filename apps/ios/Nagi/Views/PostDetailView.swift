@@ -44,6 +44,7 @@ struct PostDetailView: View {
         .background(Color(.systemBackground))
         .navigationTitle("Post")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
         .task(id: route.postId) {
             if activePost == nil {
                 await loadPost()

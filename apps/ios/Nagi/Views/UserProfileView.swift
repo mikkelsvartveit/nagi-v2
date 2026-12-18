@@ -87,6 +87,7 @@ struct UserProfileView: View {
         .background(Color(.systemBackground))
         .navigationTitle("@\(username)")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
         .task(id: username) {
             await loadProfile()
         }

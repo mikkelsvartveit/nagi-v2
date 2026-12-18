@@ -3,67 +3,79 @@ import SwiftUI
 
 struct FeedView: View {
     @Environment(AppModel.self) private var app
+    @State private var showTopActions = true
 
     var body: some View {
         NavigationStack {
             Group {
                 if app.isFeedLoading && app.feedPosts.isEmpty {
-                    ProgressView()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    VStack(spacing: 0) {
+                        brandHeader
+                        Spacer()
+                        ProgressView()
+                        Spacer()
+                    }
                 } else if let error = app.feedError, app.feedPosts.isEmpty {
-                    ContentUnavailableView {
-                        Label("Couldn't Load Feed", systemImage: "wifi.exclamationmark")
-                    } description: {
-                        Text(error)
-                    } actions: {
-                        Button("Try Again") {
-                            Task { await app.refreshFeed() }
+                    VStack(spacing: 0) {
+                        brandHeader
+                        ContentUnavailableView {
+                            Label("Couldn't Load Feed", systemImage: "wifi.exclamationmark")
+                        } description: {
+                            Text(error)
+                        } actions: {
+                            Button("Try Again") {
+                                Task { await app.refreshFeed() }
+                            }
+                            .buttonStyle(.borderedProminent)
                         }
-                        .buttonStyle(.borderedProminent)
                     }
                 } else if app.feedPosts.isEmpty {
-                    ContentUnavailableView {
-                        Label("Your Feed Is Empty", systemImage: "photo.on.rectangle.angled")
-                    } description: {
-                        Text("Follow friends or share your first photo to see posts here.")
-                    } actions: {
-                        Button("Find People") {
-                            app.selectedTab = .search
+                    ScrollView {
+                        brandHeader
+                        ContentUnavailableView {
+                            Label("Your Feed Is Empty", systemImage: "photo.on.rectangle.angled")
+                        } description: {
+                            Text("Follow friends or share your first photo to see posts here.")
+                        } actions: {
+                            Button("Find People") {
+                                app.selectedTab = .search
+                            }
+                            .buttonStyle(.borderedProminent)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .padding(.top, 48)
+                    }
+                    .refreshable {
+                        await app.refreshFeed()
                     }
                 } else {
                     ScrollView {
-                        LazyVStack(spacing: 28) {
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            brandHeader
+                                .padding(.bottom, 12)
+
                             ForEach(app.feedPosts) { post in
                                 PostCardView(post: post)
+                                    .padding(.bottom, 28)
                                 if post.id != app.feedPosts.last?.id {
                                     Divider()
                                         .padding(.horizontal, 16)
+                                        .padding(.bottom, 28)
                                 }
                             }
                         }
-                        .padding(.top, 12)
                         .padding(.bottom, 32)
                     }
+                    .trackTopActionsVisibility($showTopActions)
                     .refreshable {
                         await app.refreshFeed()
                     }
                 }
             }
             .background(Color(.systemBackground))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    HStack(spacing: 7) {
-                        NagiLogoMark(size: 24)
-                        Text("Nagi")
-                            .font(.headline.weight(.bold))
-                    }
-                    .accessibilityElement(children: .combine)
-                }
+            .overlay(alignment: .topTrailing) {
+                FloatingUtilityActions(isVisible: showTopActions)
             }
-            .nagiTopBarActions()
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UserRoute.self) { route in
                 UserProfileView(username: route.username)
             }
@@ -71,5 +83,19 @@ struct FeedView: View {
                 PostDetailView(route: route)
             }
         }
+    }
+
+    private var brandHeader: some View {
+        HStack(spacing: 9) {
+            NagiLogoMark(size: 30)
+            Text("Nagi")
+                .font(.title2.weight(.bold))
+                .foregroundStyle(.primary)
+            Spacer()
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .accessibilityElement(children: .combine)
     }
 }

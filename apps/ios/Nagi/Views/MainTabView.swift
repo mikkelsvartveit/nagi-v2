@@ -50,37 +50,117 @@ struct MainTabView: View {
     }
 }
 
-private struct NagiTopBarActionsModifier: ViewModifier {
+struct ScrollMetrics: Equatable {
+    let offsetY: CGFloat
+    let contentHeight: CGFloat
+    let containerHeight: CGFloat
+}
+
+struct FloatingUtilityActions: View {
     @Environment(AppModel.self) private var app
+    let isVisible: Bool
 
-    func body(content: Content) -> some View {
-        content.toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button {
-                    app.isActivityPresented = true
-                } label: {
-                    Image(systemName: app.badgeCount > 0 ? "bell.badge" : "bell")
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(
-                            app.badgeCount > 0 ? Color.red : NagiTheme.accent,
-                            NagiTheme.accent
-                        )
-                }
-                .accessibilityLabel(app.badgeCount > 0 ? "Activity, \(app.badgeCount) unread" : "Activity")
+    var body: some View {
+        pillContent
+            .padding(.trailing, 16)
+            .padding(.top, 6)
+            .offset(y: isVisible ? 0 : -72)
+            .opacity(isVisible ? 1 : 0)
+            .allowsHitTesting(isVisible)
+            .animation(.spring(response: 0.32, dampingFraction: 0.86), value: isVisible)
+    }
 
-                Button {
-                    app.isSettingsPresented = true
-                } label: {
-                    Image(systemName: "gearshape")
-                }
-                .accessibilityLabel("Settings")
+    @ViewBuilder
+    private var pillContent: some View {
+        let buttons = HStack(spacing: 2) {
+            Button {
+                app.isActivityPresented = true
+            } label: {
+                Image(systemName: app.badgeCount > 0 ? "bell.badge" : "bell")
+                    .font(.system(size: 17, weight: .medium))
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(
+                        app.badgeCount > 0 ? Color.red : NagiTheme.accent,
+                        NagiTheme.accent
+                    )
+                    .frame(width: 40, height: 38)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(app.badgeCount > 0 ? "Activity, \(app.badgeCount) unread" : "Activity")
+
+            Button {
+                app.isSettingsPresented = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(NagiTheme.accent)
+                    .frame(width: 40, height: 38)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Settings")
+        }
+        .padding(.horizontal, 4)
+
+        if #available(iOS 26.0, *) {
+            buttons
+                .glassEffect(.regular.interactive(), in: .capsule)
+        } else {
+            buttons
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
+                .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
         }
     }
 }
 
+private struct ScrollChromeVisibilityModifier: ViewModifier {
+    @Binding var isVisible: Bool
+    @State private var lastAnchorY: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: ScrollMetrics.self) { geo in
+                ScrollMetrics(
+                    offsetY: geo.contentOffset.y + geo.contentInsets.top,
+                    contentHeight: geo.contentSize.height,
+                    containerHeight: geo.containerSize.height
+                )
+            } action: { old, new in
+                let y = new.offsetY
+                if y <= 12 {
+                    lastAnchorY = max(0, y)
+                    if !isVisible { isVisible = true }
+                    return
+                }
+
+                // Ignore bottom rubber-band overscroll so bouncing at the end never toggles chrome.
+                let maxScroll = max(0, new.contentHeight - new.containerHeight)
+                if maxScroll > 0 && y > maxScroll + 2 {
+                    return
+                }
+
+                let delta = y - old.offsetY
+                if delta > 0 {
+                    // Scrolling down
+                    if y - lastAnchorY > 14 {
+                        if isVisible { isVisible = false }
+                        lastAnchorY = y
+                    }
+                } else if delta < 0 {
+                    // Scrolling up
+                    if lastAnchorY - y > 10 {
+                        if !isVisible { isVisible = true }
+                        lastAnchorY = y
+                    }
+                }
+            }
+    }
+}
+
 extension View {
-    func nagiTopBarActions() -> some View {
-        modifier(NagiTopBarActionsModifier())
+    func trackTopActionsVisibility(_ isVisible: Binding<Bool>) -> some View {
+        modifier(ScrollChromeVisibilityModifier(isVisible: isVisible))
     }
 }

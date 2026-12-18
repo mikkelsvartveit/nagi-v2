@@ -60,6 +60,7 @@ struct FollowersListView: View {
         }
         .navigationTitle("Followers")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
         .task { await load() }
     }
 
@@ -132,6 +133,7 @@ struct FollowingListView: View {
         }
         .navigationTitle("Following")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
         .task { await load() }
     }
 
