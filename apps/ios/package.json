@@ -1,0 +1,9 @@
+{
+  "name": "@nagi/ios",
+  "private": true,
+  "scripts": {
+    "gen": "cp ../../packages/api-spec/openapi.json AppCore/Sources/AppCore/openapi.json && xcodegen generate && swift build --package-path AppCore",
+    "build": "xcodegen generate && xcodebuild -project Nagi.xcodeproj -scheme Nagi -destination 'generic/platform=iOS Simulator' -skipPackagePluginValidation build",
+    "test": "swift test --package-path AppCore"
+  }
+}
