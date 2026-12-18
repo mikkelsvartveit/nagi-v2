@@ -4,8 +4,8 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::Arc;
 
 use app_core::{
-    ApiError, AppConfig, KeyringSessionStore, MAX_POST_IMAGES, NagiClient, SessionStore,
-    ThemeMode, fixtures, normalize_base_url, types, validate_sign_up,
+    ApiError, AppConfig, KeyringSessionStore, MAX_POST_IMAGES, MemorySessionStore, NagiClient,
+    SessionStore, ThemeMode, fixtures, normalize_base_url, types, validate_sign_up,
 };
 use rune::{Image, ImageCache, TextEdit, Waker};
 use rune_kit::shell::PaneState;
@@ -198,8 +198,25 @@ pub struct AppState {
 
 impl AppState {
     pub fn new() -> Self {
-        let config = AppConfig::load();
-        let store: Arc<dyn SessionStore> = Arc::new(KeyringSessionStore);
+        let headless_or_demo = cfg!(test)
+            || std::env::args().any(|arg| {
+                matches!(
+                    arg.as_str(),
+                    "--snap" | "--scene" | "--tree" | "--script" | "--demo"
+                )
+            });
+        if headless_or_demo {
+            Self::new_in_memory()
+        } else {
+            Self::with_store(AppConfig::load(), Arc::new(KeyringSessionStore))
+        }
+    }
+
+    pub fn new_in_memory() -> Self {
+        Self::with_store(AppConfig::default(), Arc::new(MemorySessionStore::default()))
+    }
+
+    fn with_store(config: AppConfig, store: Arc<dyn SessionStore>) -> Self {
         let token = store.load_token();
         let has_token = token.is_some();
         let client = NagiClient::new(&config.base_url, token);

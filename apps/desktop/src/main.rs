@@ -126,7 +126,7 @@ mod tests {
     use rune::{Env, Runtime};
 
     fn demo_runtime(route: Route, dark: bool) -> Runtime<AppState> {
-        let mut state = AppState::new();
+        let mut state = AppState::new_in_memory();
         state.load_demo_scene(
             route,
             if dark {
@@ -203,7 +203,7 @@ mod tests {
 
     #[test]
     fn auth_screen_switches_between_sign_in_and_sign_up() {
-        let mut state = AppState::new();
+        let mut state = AppState::new_in_memory();
         state.demo_mode = true;
         state.restoring_session = false;
         state.viewer = None;
