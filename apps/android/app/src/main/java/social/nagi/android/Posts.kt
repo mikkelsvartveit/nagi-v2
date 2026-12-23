@@ -17,12 +17,16 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -35,6 +39,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 import social.nagi.api.models.PostView
 import social.nagi.api.models.SetLikeRequest
 
@@ -214,19 +221,7 @@ fun CreatePost(app: NagiModel) {
                 Button(onClick = ::pick) { Text("Choose photos") }
             }
         } else {
-            LazyRow(contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                itemsIndexed(draft.photos) { index, uri ->
-                    Box {
-                        AsyncImage(uri, "Photo ${index + 1}", Modifier.size(222.dp).background(
-                            MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)), contentScale = ContentScale.Fit)
-                        FilledIconButton(enabled = !app.busy, onClick = {
-                            app.draft = draft.copy(photos = draft.photos - uri)
-                        }, modifier = Modifier.align(Alignment.TopEnd)) {
-                            Icon(Icons.Outlined.Close, "Remove photo ${index + 1}")
-                        }
-                    }
-                }
-            }
+            PhotoStrip(app)
             if (draft.photos.size < 10) TextButton(enabled = !app.busy, onClick = ::pick) {
                 Text("Add photos (${draft.photos.size}/10)")
             }
@@ -236,6 +231,59 @@ fun CreatePost(app: NagiModel) {
                 Modifier.fillMaxWidth(), enabled = !app.busy, label = { Text("Caption") }, minLines = 3)
             OutlinedTextField(draft.location, { app.draft = draft.copy(location = it.take(100)) },
                 Modifier.fillMaxWidth(), enabled = !app.busy, label = { Text("Location") }, singleLine = true)
+        }
+    }
+}
+
+@Composable
+private fun PhotoStrip(app: NagiModel) {
+    val photos = app.draft.photos
+    val multiple = photos.size > 1
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val reorder = rememberReorderableLazyListState(list) { from, to ->
+        app.movePhoto(from.index, to.index)
+    }
+    fun move(index: Int, target: Int) {
+        app.movePhoto(index, target)
+        scope.launch { list.animateScrollToItem(minOf(index, target)) }
+    }
+    if (multiple) {
+        Text("Touch and hold a photo to reorder", Modifier.padding(top = 8.dp),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val size = if (multiple) ((maxWidth - 44.dp) / 2).coerceIn(148.dp, 222.dp) else 222.dp
+        LazyRow(state = list, contentPadding = PaddingValues(16.dp, 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            itemsIndexed(photos, key = { _, uri -> uri }) { index, uri ->
+                ReorderableItem(reorder, key = uri) { dragging ->
+                    val shape = RoundedCornerShape(12.dp)
+                    Column(Modifier.width(size).shadow(if (dragging) 8.dp else 0.dp, shape)
+                        .clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                        Box(Modifier.size(size).longPressDraggableHandle(enabled = multiple && !app.busy)) {
+                            AsyncImage(uri, "Photo ${index + 1}", Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                            IconButton(enabled = !app.busy, onClick = {
+                                app.draft = app.draft.copy(photos = app.draft.photos - uri)
+                            }, modifier = Modifier.align(Alignment.TopEnd)) {
+                                Icon(Icons.Outlined.Close, "Remove photo ${index + 1}",
+                                    Modifier.background(Color.Black.copy(alpha = .6f), CircleShape).padding(5.dp).size(18.dp),
+                                    tint = Color.White)
+                            }
+                        }
+                        if (multiple) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(enabled = !app.busy && index > 0, onClick = { move(index, index - 1) }) {
+                                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, "Move photo ${index + 1} earlier")
+                            }
+                            Text("${index + 1} / ${photos.size}", style = MaterialTheme.typography.labelMedium)
+                            IconButton(enabled = !app.busy && index < photos.lastIndex, onClick = { move(index, index + 1) }) {
+                                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, "Move photo ${index + 1} later")
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

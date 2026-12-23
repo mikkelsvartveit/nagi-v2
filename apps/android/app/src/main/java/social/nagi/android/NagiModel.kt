@@ -173,6 +173,12 @@ class NagiModel(application: Application) : AndroidViewModel(application) {
 
     fun changed() { revision++ }
 
+    fun movePhoto(from: Int, to: Int) {
+        val photos = draft.photos
+        if (busy || from == to || from !in photos.indices || to !in photos.indices) return
+        draft = draft.copy(photos = photos.toMutableList().apply { add(to, removeAt(from)) })
+    }
+
     fun publish() {
         val post = draft
         act {
