@@ -27,6 +27,12 @@ Monorepo with pnpm workspaces:
 - `apps/android/` – Native Jetpack Compose app (`@nagi/android`) with Navigation 3, a Gradle-generated Kotlin/Ktor OpenAPI client, Android Keystore session encryption and system photo picker uploads.
 - `packages/api-spec/` – Generated `openapi.json` contract shared between web and native clients.
 
+## Mobile versioning
+
+- Keep iOS and Android versions in sync. Update `apps/ios/project.yml` and `apps/android/app/build.gradle.kts` in the same commit, even for a release that changes only one platform.
+- Use the same `major.minor.patch` version for `MARKETING_VERSION` and `versionName`, and the same integer build number for `CURRENT_PROJECT_VERSION` and `versionCode`.
+- Increment the shared build number for each new build distributed to users. Local builds, reinstalls, and signing renewals need no version or build number change.
+
 ## Commands
 
 - `pnpm dev` – web dev server on port 3017
