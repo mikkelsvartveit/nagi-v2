@@ -29,6 +29,13 @@
       "when": 1796760530575,
       "tag": "0003_email_new_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798043147514,
+      "tag": "0004_plain_grandmaster",
+      "breakpoints": true
     }
   ]
 }

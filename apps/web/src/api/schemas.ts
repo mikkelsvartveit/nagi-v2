@@ -13,6 +13,31 @@ export const OkResponseSchema = z
 	})
 	.openapi('OkResponse');
 
+export const ReportRequestSchema = z
+	.object({
+		targetId: z.string().min(1).max(64),
+		postId: z.string().min(1).max(64).optional(),
+		reason: z.enum([
+			'Harassment or hate',
+			'Sexual content',
+			'Violence or danger',
+			'Spam or impersonation',
+			'Privacy violation',
+			'Other'
+		])
+	})
+	.openapi('ReportRequest');
+
+export const BlockRequestSchema = z.object({ blocked: z.boolean() }).openapi('BlockRequest');
+export const BlockedUsersSchema = z
+	.object({
+		users: z.array(z.object({ id: z.string(), username: z.string() }).openapi('BlockedUser'))
+	})
+	.openapi('BlockedUsers');
+export const DeleteAccountRequestSchema = z
+	.object({ password: z.string().min(1).max(256) })
+	.openapi('DeleteAccountRequest');
+
 export const UserSummarySchema = z
 	.object({
 		id: z.string(),

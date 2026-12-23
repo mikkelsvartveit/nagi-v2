@@ -37,6 +37,47 @@ const post = (userId: string, caption = '') =>
 		location: ''
 	});
 
+describe('community safety', () => {
+	test('blocking removes connections and prevents discovery and interactions in either direction', () => {
+		const id = post('carol');
+		nagi.followUser(db, 'alice', 'carol');
+		nagi.followUser(db, 'carol', 'alice');
+		nagi.setLike(db, 'alice', id, true);
+		nagi.setBlock(db, 'alice', 'carol', true);
+		expect(nagi.listBlocked(db, 'alice')).toEqual([{ id: 'carol', username: 'carol' }]);
+		expect(nagi.listFeed(db, 'alice')).toEqual([]);
+		expect(nagi.getBadgeCount(db, 'alice')).toBe(0);
+		expect(nagi.getBadgeCount(db, 'carol')).toBe(0);
+		expect(nagi.getPost(db, 'alice', id)).toBeNull();
+		expect(nagi.getPost(db, 'bob', id)).not.toBeNull();
+		expect(() => nagi.setLike(db, 'alice', id, true)).toThrow(nagi.UserError);
+		for (const [viewer, target] of [
+			['alice', 'carol'],
+			['carol', 'alice']
+		]) {
+			expect(nagi.getProfile(db, viewer, target)).toBeNull();
+			expect(nagi.searchUsers(db, target, viewer)).toEqual([]);
+			expect(() => nagi.followUser(db, viewer, target)).toThrow(nagi.UserError);
+		}
+		nagi.setBlock(db, 'carol', 'alice', false);
+		expect(nagi.getPost(db, 'alice', id)).toBeNull();
+		nagi.setBlock(db, 'alice', 'carol', false);
+		expect(nagi.getPost(db, 'alice', id)?.liked).toBe(false);
+		expect(nagi.listFollowing(db, 'alice')).toEqual([]);
+	});
+
+	test('only accepts reports for accessible content by the specified author and deduplicates retries', () => {
+		const input = { targetId: 'carol', postId: post('carol'), reason: 'Other' };
+		expect(() =>
+			nagi.reportContent(db, 'alice', { ...input, postId: post('bob'), targetId: 'bob' })
+		).toThrow();
+		expect(() => nagi.reportContent(db, 'alice', { ...input, targetId: 'bob' })).toThrow();
+		expect(nagi.reportContent(db, 'alice', input)).toBeTruthy();
+		expect(nagi.reportContent(db, 'alice', input)).toBeNull();
+		expect(db.select().from(schema.reports).all()).toHaveLength(1);
+	});
+});
+
 describe('follows', () => {
 	test('following a private user creates a pending request', () => {
 		nagi.followUser(db, 'alice', 'bob');

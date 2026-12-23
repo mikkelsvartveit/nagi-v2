@@ -7,6 +7,10 @@ import type { PostView, UserSummary } from '#lib/types.ts';
 import {
 	ActivityResponseSchema,
 	AuthSessionResponseSchema,
+	BlockRequestSchema,
+	BlockedUsersSchema,
+	ReportRequestSchema,
+	DeleteAccountRequestSchema,
 	ErrorResponseSchema,
 	FeedResponseSchema,
 	FollowIdParamSchema,
@@ -54,6 +58,7 @@ export type ApiDeps = {
 	getAuth: () => ApiAuth;
 	emailEnabled?: boolean | (() => boolean);
 	deleteMedia?: (keys: string[]) => Promise<void>;
+	notifyReport?: (id: string) => Promise<void>;
 	baseUrl?: (requestUrl: string) => string;
 };
 
@@ -423,6 +428,118 @@ export function createApiApp(deps: ApiDeps) {
 
 	// ---- Profile & Settings ----
 
+	const success = {
+		description: 'Success',
+		content: { 'application/json': { schema: OkResponseSchema } }
+	};
+	const safety = {
+		tags: ['safety'],
+		security: authSecurity,
+		responses: { 200: success, 400: errResponses[400], 401: errResponses[401] }
+	};
+
+	app.openapi(
+		createRoute({
+			...safety,
+			method: 'post',
+			path: '/reports',
+			operationId: 'reportContent',
+			request: {
+				body: { required: true, content: { 'application/json': { schema: ReportRequestSchema } } }
+			}
+		}),
+		async (c) => {
+			const viewerId = await requireAuth(c.req.raw.headers);
+			if (!viewerId) return c.json({ error: 'You must be signed in' }, 401);
+			try {
+				const id = nagi.reportContent(deps.getDb(), viewerId, c.req.valid('json'));
+				if (id)
+					void deps.notifyReport?.(id).catch(() => console.error('Report notification failed', id));
+				return c.json({ ok: true }, 200);
+			} catch (error) {
+				if (error instanceof UserError) return c.json({ error: error.message }, 400);
+				throw error;
+			}
+		}
+	);
+
+	app.openapi(
+		createRoute({
+			...safety,
+			method: 'put',
+			path: '/users/{userId}/block',
+			operationId: 'setBlock',
+			request: {
+				params: UserIdParamSchema,
+				body: { required: true, content: { 'application/json': { schema: BlockRequestSchema } } }
+			}
+		}),
+		async (c) => {
+			const viewerId = await requireAuth(c.req.raw.headers);
+			if (!viewerId) return c.json({ error: 'You must be signed in' }, 401);
+			try {
+				nagi.setBlock(
+					deps.getDb(),
+					viewerId,
+					c.req.valid('param').userId,
+					c.req.valid('json').blocked
+				);
+				return c.json({ ok: true }, 200);
+			} catch (error) {
+				if (error instanceof UserError) return c.json({ error: error.message }, 400);
+				throw error;
+			}
+		}
+	);
+
+	app.openapi(
+		createRoute({
+			...safety,
+			method: 'get',
+			path: '/blocks',
+			operationId: 'listBlocked',
+			responses: {
+				200: {
+					description: 'Accounts blocked by the viewer',
+					content: { 'application/json': { schema: BlockedUsersSchema } }
+				},
+				401: errResponses[401]
+			}
+		}),
+		async (c) => {
+			const viewerId = await requireAuth(c.req.raw.headers);
+			if (!viewerId) return c.json({ error: 'You must be signed in' }, 401);
+			return c.json({ users: nagi.listBlocked(deps.getDb(), viewerId) }, 200);
+		}
+	);
+
+	app.openapi(
+		createRoute({
+			...safety,
+			method: 'post',
+			path: '/me/delete',
+			operationId: 'deleteAccount',
+			request: {
+				body: {
+					required: true,
+					content: { 'application/json': { schema: DeleteAccountRequestSchema } }
+				}
+			}
+		}),
+		async (c) => {
+			const viewerId = await requireAuth(c.req.raw.headers);
+			if (!viewerId) return c.json({ error: 'You must be signed in' }, 401);
+			try {
+				const keys = await nagi.deleteAccount(deps.getDb(), viewerId, c.req.valid('json').password);
+				await deps.deleteMedia?.(keys);
+				return c.json({ ok: true }, 200);
+			} catch (error) {
+				if (error instanceof UserError) return c.json({ error: error.message }, 400);
+				throw error;
+			}
+		}
+	);
+
 	const getMyProfileRoute = createRoute({
 		method: 'get',
 		path: '/profile',
@@ -562,7 +679,7 @@ export function createApiApp(deps: ApiDeps) {
 		const userId = await requireAuth(c.req.raw.headers);
 		if (!userId) return c.json({ error: 'You must be signed in' }, 401);
 		const { q } = c.req.valid('query');
-		const users: UserSummary[] = nagi.searchUsers(deps.getDb(), q);
+		const users: UserSummary[] = nagi.searchUsers(deps.getDb(), q, userId);
 		return c.json({ users }, 200);
 	});
 

@@ -16,6 +16,7 @@ export const user = sqliteTable('user', {
 	username: text('username').notNull().unique(),
 	bio: text('bio').default('').notNull(),
 	isPublic: integer('is_public', { mode: 'boolean' }).default(false).notNull(),
+	suspended: integer('suspended', { mode: 'boolean' }).default(false).notNull(),
 	// Email me when someone I follow posts.
 	emailNewPosts: integer('email_new_posts', { mode: 'boolean' }).default(true).notNull(),
 	createdAt: integer('created_at', { mode: 'timestamp_ms' }).default(now).notNull(),
@@ -120,6 +121,33 @@ export const likes = sqliteTable(
 		index('likes_post_idx').on(t.postId)
 	]
 );
+
+export const blocks = sqliteTable(
+	'blocks',
+	{
+		blockerId: text('blocker_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		blockedId: text('blocked_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' })
+	},
+	(t) => [
+		uniqueIndex('blocks_pair_idx').on(t.blockerId, t.blockedId),
+		index('blocks_target_idx').on(t.blockedId)
+	]
+);
+
+export const reports = sqliteTable('reports', {
+	id: text('id').primaryKey(),
+	reporterId: text('reporter_id').references(() => user.id, { onDelete: 'set null' }),
+	targetId: text('target_id')
+		.notNull()
+		.references(() => user.id, { onDelete: 'cascade' }),
+	postId: text('post_id').references(() => posts.id, { onDelete: 'cascade' }),
+	reason: text('reason').notNull(),
+	createdAt: integer('created_at', { mode: 'timestamp_ms' }).default(now).notNull()
+});
 
 export const follows = sqliteTable(
 	'follows',

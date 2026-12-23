@@ -2,7 +2,7 @@ import { BETTER_AUTH_URL, ORIGIN } from '$app/env/private';
 
 import { getAuth } from '#lib/server/auth.ts';
 import { getDb } from '#lib/server/db/index.ts';
-import { isEmailEnabled } from '#lib/server/email.ts';
+import { isEmailEnabled, sendEmail } from '#lib/server/email.ts';
 import { deleteMedia } from '#lib/server/media.ts';
 import { createApiApp, type ApiAuth, type AuthResult } from './app.ts';
 
@@ -99,5 +99,11 @@ export const api = createApiApp({
 	getAuth: () => liveAuth,
 	emailEnabled: isEmailEnabled,
 	deleteMedia,
+	async notifyReport(id) {
+		const recipient = process.env.MODERATION_EMAIL;
+		if (!recipient || !isEmailEnabled()) return console.warn('Report awaiting review:', id);
+		const text = `A Nagi report needs review. Run in the server container: node moderate.mjs show ${id}`;
+		await sendEmail(recipient, 'Nagi safety report', { text, html: `<p>${text}</p>` });
+	},
 	baseUrl: (requestUrl) => BETTER_AUTH_URL || ORIGIN || new URL(requestUrl).origin
 });

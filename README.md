@@ -54,12 +54,19 @@ Nagi is a single Node.js server with an SQLite database and images stored on dis
 | `BETTER_AUTH_SECRET` | Yes      | Random secret for signing sessions. Generate one with `openssl rand -base64 32`.                                                                                                           |
 | `RESEND_API_KEY`     | No       | [Resend](https://resend.com) API key for sending emails. When set, new accounts must verify their email and users can reset forgotten passwords. Without it, both features are turned off. |
 | `EMAIL_FROM`         | No       | Sender address, e.g. `Nagi <nagi@example.com>`. Must be on a domain verified in Resend. Defaults to Resend's test sender, which can only deliver to your own Resend account's address.     |
+| `MODERATION_EMAIL`   | No       | Monitored inbox for report alerts. Requires Resend. Reports are saved even without email. |
 | `DATABASE_URL`       | No       | Path to the SQLite database file. Defaults to `/data/nagi.db` in Docker and `data/nagi.db` otherwise.                                                                                      |
 | `UPLOADS_DIR`        | No       | Directory for uploaded images. Defaults to `/data/uploads` in Docker and `data/uploads` otherwise.                                                                                         |
 | `PORT`               | No       | Port the server listens on. Defaults to `3000`.                                                                                                                                            |
 | `BODY_SIZE_LIMIT`    | No       | Maximum request size. Use `160M` (the Docker default) for ten 15 MB photos plus multipart overhead. Set the reverse proxy's limit at least as high. |
 
 Without email, anyone can sign up with any address and there is no way to recover a forgotten password.
+
+### Moderation
+
+New uploads are screened locally on the server with NSFWJS. Text is checked for abusive phrases. Review reports promptly, including when email delivery fails. From the app container, run `node moderate.mjs list`, then `node moderate.mjs show REPORT_ID`. Treat the output and media links as private. Use `dismiss REPORT_ID` to close a report, `remove REPORT_ID` to permanently remove a reported post and its files, or `suspend REPORT_ID` to revoke sessions, remove social connections and prevent sign-in by the reported account. Run these actions with the same `node moderate.mjs` prefix. Suspension closes all reports against the account; remove violating posts first if needed.
+
+Self-hosters should publish their own contact and privacy details in `apps/web/static/privacy.html`.
 
 ### Docker
 

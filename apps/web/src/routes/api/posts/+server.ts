@@ -2,6 +2,7 @@ import type { RequestHandler } from './$types';
 import { BETTER_AUTH_URL, ORIGIN } from '$app/env/private';
 
 import { getDb } from '#lib/server/db/index.ts';
+import { checkImage } from '#lib/server/image-filter.ts';
 import { MAX_POST_IMAGES, deleteMedia, savePostImage } from '#lib/server/media.ts';
 import { LIMITS, UserError, createPost, parseText } from '#lib/server/nagi.ts';
 import { emailFollowersAboutPost } from '#lib/server/post-email.ts';
@@ -39,10 +40,14 @@ export const POST: RequestHandler = async ({ request }) => {
 	const images: PostImage[] = [];
 	try {
 		for (const file of files) {
-			images.push(await savePostImage(Buffer.from(await file.arrayBuffer())));
+			const data = Buffer.from(await file.arrayBuffer());
+			await checkImage(data);
+			images.push(await savePostImage(data));
 		}
-	} catch {
+	} catch (error) {
 		await deleteMedia(images.map((i) => i.key));
+		if (error instanceof UserError) return badRequest(error.message);
+		console.error('Photo processing failed', error);
 		return badRequest("One of the images couldn't be processed. Try a JPEG or PNG.");
 	}
 

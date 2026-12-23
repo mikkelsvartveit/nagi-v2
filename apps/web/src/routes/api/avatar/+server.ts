@@ -2,7 +2,8 @@ import type { RequestHandler } from './$types';
 
 import { getDb } from '#lib/server/db/index.ts';
 import { deleteMedia, saveAvatar } from '#lib/server/media.ts';
-import { setAvatar } from '#lib/server/nagi.ts';
+import { setAvatar, UserError } from '#lib/server/nagi.ts';
+import { checkImage } from '#lib/server/image-filter.ts';
 import {
 	badRequest,
 	getImageFiles,
@@ -22,8 +23,12 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	let key: string;
 	try {
-		key = await saveAvatar(Buffer.from(await files[0].arrayBuffer()));
-	} catch {
+		const data = Buffer.from(await files[0].arrayBuffer());
+		await checkImage(data);
+		key = await saveAvatar(data);
+	} catch (error) {
+		if (error instanceof UserError) return badRequest(error.message);
+		console.error('Avatar processing failed', error);
 		return badRequest("The image couldn't be processed. Try a JPEG or PNG.");
 	}
 	const previous = setAvatar(getDb(), userId, key);

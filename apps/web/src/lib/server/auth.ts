@@ -10,6 +10,8 @@ import { getDb } from './db/index.ts';
 import * as schema from './db/schema.ts';
 import { actionEmail, isEmailEnabled, sendEmail } from './email.ts';
 import { verifyPassword } from './password.ts';
+import { violatesRules } from './nagi.ts';
+import { APIError } from 'better-auth/api';
 
 export const USERNAME_PATTERN = /^[a-z0-9_]+$/;
 
@@ -21,6 +23,38 @@ function createAuth() {
 		baseURL: BETTER_AUTH_URL || ORIGIN || undefined,
 		secret: BETTER_AUTH_SECRET || undefined,
 		database: drizzleAdapter(db, { provider: 'sqlite', schema }),
+		databaseHooks: {
+			user: {
+				create: {
+					before: async (data) => {
+						if (violatesRules(data.name) || data.image)
+							throw new APIError('BAD_REQUEST', {
+								message: 'Invalid profile. Check the community rules.'
+							});
+					}
+				},
+				update: {
+					before: async (data) => {
+						if ((data.name && violatesRules(data.name)) || data.image !== undefined)
+							throw new APIError('BAD_REQUEST', {
+								message: 'Invalid profile. Check the community rules.'
+							});
+					}
+				}
+			},
+			session: {
+				create: {
+					before: async (data) => {
+						if (
+							db.select().from(schema.user).where(eq(schema.user.id, data.userId)).get()?.suspended
+						)
+							throw new APIError('FORBIDDEN', {
+								message: 'Account suspended. Contact support to appeal.'
+							});
+					}
+				}
+			}
+		},
 		emailAndPassword: {
 			enabled: true,
 			minPasswordLength: 8,
@@ -83,7 +117,7 @@ function createAuth() {
 			username({
 				minUsernameLength: 3,
 				maxUsernameLength: 20,
-				usernameValidator: (value) => USERNAME_PATTERN.test(value),
+				usernameValidator: (value) => USERNAME_PATTERN.test(value) && !violatesRules(value),
 				usernameNormalization: false,
 				displayUsername: false
 			}),

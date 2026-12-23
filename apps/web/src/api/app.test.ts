@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3';
+import { hashPassword } from 'better-auth/crypto';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { beforeEach, describe, expect, test } from 'vitest';
@@ -88,6 +89,43 @@ const authHeaders = (userId: string) => ({
 });
 
 describe('api v1', () => {
+	test('deleting an account requires its password and cleans up media, sessions, links and relationships', async () => {
+		db.insert(schema.account)
+			.values({
+				id: 'a',
+				userId: 'alice',
+				accountId: 'alice',
+				providerId: 'credential',
+				password: await hashPassword('sample-password')
+			})
+			.run();
+		db.insert(schema.session)
+			.values({ id: 's', userId: 'alice', token: 'test', expiresAt: new Date() })
+			.run();
+		nagi.setAvatar(db, 'alice', 'avatar');
+		const id = nagi.createPost(db, 'alice', {
+			images: [{ key: 'photo', width: 1, height: 1 }],
+			caption: '',
+			location: ''
+		});
+		const token = nagi.enableSharing(db, 'alice', id);
+		nagi.followUser(db, 'alice', 'carol');
+		const remove = (password: string) =>
+			app.request('/api/v1/me/delete', {
+				method: 'POST',
+				headers: authHeaders('alice'),
+				body: JSON.stringify({ password })
+			});
+		expect((await remove('wrong')).status).toBe(400);
+		expect(nagi.getSharedPost(db, token)).not.toBeNull();
+		expect((await remove('sample-password')).status).toBe(200);
+		expect(deletedKeys.sort()).toEqual(['avatar', 'photo']);
+		expect(nagi.getSharedPost(db, token)).toBeNull();
+		expect(nagi.getUser(db, 'alice')).toBeNull();
+		expect(db.select().from(schema.session).all()).toEqual([]);
+		expect(db.select().from(schema.account).all()).toEqual([]);
+		expect(nagi.listFollowers(db, 'carol').followers).toEqual([]);
+	});
 	test('rejects unauthenticated requests to protected routes', async () => {
 		const res = await app.request('/api/v1/feed');
 		expect(res.status).toBe(401);

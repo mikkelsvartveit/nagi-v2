@@ -50,11 +50,13 @@ export async function saveAvatar(input: Buffer) {
 
 export async function deleteMedia(keys: string[]) {
 	await Promise.all(
-		keys.flatMap((key) =>
-			[`${key}.webp`, `${key}-thumb.webp`].map((file) =>
-				rm(join(uploadsDir(), file), { force: true })
+		keys
+			.filter((key) => NAME_PATTERN.test(key))
+			.flatMap((key) =>
+				[`${key}.webp`, `${key}-thumb.webp`].map((file) =>
+					rm(join(uploadsDir(), file), { force: true })
+				)
 			)
-		)
 	);
 }
 

@@ -5,14 +5,14 @@ import { getSharedPost } from '#lib/server/nagi.ts';
 import { renderShareImage } from '#lib/server/share-image.ts';
 
 // Link preview image for a shared post (see /s/[token]).
-export const GET: RequestHandler = async ({ params }) => {
-	const post = getSharedPost(getDb(), params.token);
+export const GET: RequestHandler = async ({ params, locals }) => {
+	const post = getSharedPost(getDb(), params.token, locals.user?.id);
 	const image = post && (await renderShareImage(post.images));
 	if (!image) return new Response('Not found', { status: 404 });
 	return new Response(new Uint8Array(image), {
 		headers: {
 			'Content-Type': 'image/jpeg',
-			'Cache-Control': 'public, max-age=86400'
+			'Cache-Control': 'private, no-store'
 		}
 	});
 };

@@ -1,8 +1,18 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import { and, count, desc, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, gte, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
 
 import type { DB } from './db/index.ts';
-import { follows, likes, posts, user } from './db/schema.ts';
+import {
+	account,
+	blocks,
+	follows,
+	likes,
+	posts,
+	reports,
+	user,
+	verification
+} from './db/schema.ts';
+import { verifyPassword } from './password.ts';
 import type { PostImage, PostView, UserSummary } from '../types.ts';
 
 export type { PostView, UserSummary };
@@ -14,11 +24,22 @@ export const LIMITS = { name: 50, bio: 300, caption: 2200, location: 100, search
 
 export class UserError extends Error {}
 
+export function violatesRules(text: string) {
+	const normalized = text
+		.normalize('NFKC')
+		.toLowerCase()
+		.replace(/[\p{Cf}_]+/gu, ' ');
+	return /\b(kill yourself|go die|i(?:'ll| will) (?:kill|rape) you|send nudes|child porn|rape threats|kys|nigg(?:er|a)s?|faggots?|heil hitler)\b/i.test(
+		normalized.replace(/\s+/g, ' ')
+	);
+}
+
 export function parseText(input: unknown, max: number, field: string) {
 	if (input === undefined || input === null) return '';
 	if (typeof input !== 'string') throw new UserError(`${field} must be text`);
 	const value = input.trim();
 	if (value.length > max) throw new UserError(`${field} must be at most ${max} characters`);
+	if (violatesRules(value)) throw new UserError(`${field} conflicts with the community rules.`);
 	return value;
 }
 
@@ -31,8 +52,128 @@ const userColumns = {
 	bio: user.bio
 };
 
-export function getUser(db: DB, id: string): UserSummary | null {
-	return db.select(userColumns).from(user).where(eq(user.id, id)).get() ?? null;
+function visibleUser(viewerId: string) {
+	return and(
+		eq(user.suspended, false),
+		sql`not exists (
+		select 1 from ${blocks} where
+		(${blocks.blockerId} = ${viewerId} and ${blocks.blockedId} = ${user.id}) or
+		(${blocks.blockedId} = ${viewerId} and ${blocks.blockerId} = ${user.id})
+	)`
+	);
+}
+
+export function getUser(db: DB, id: string, viewerId = id): UserSummary | null {
+	return (
+		db
+			.select(userColumns)
+			.from(user)
+			.where(and(eq(user.id, id), visibleUser(viewerId)))
+			.get() ?? null
+	);
+}
+
+export function listBlocked(db: DB, viewerId: string) {
+	return db
+		.select({ id: user.id, username: user.username })
+		.from(blocks)
+		.innerJoin(user, eq(blocks.blockedId, user.id))
+		.where(eq(blocks.blockerId, viewerId))
+		.orderBy(user.username)
+		.all();
+}
+
+export function setBlock(db: DB, viewerId: string, targetId: string, blocked: boolean) {
+	if (!blocked) {
+		db.delete(blocks)
+			.where(and(eq(blocks.blockerId, viewerId), eq(blocks.blockedId, targetId)))
+			.run();
+		return;
+	}
+	if (targetId === viewerId || !getUser(db, targetId)) throw new UserError('Invalid account');
+	db.transaction((tx) => {
+		tx.insert(blocks)
+			.values({ blockerId: viewerId, blockedId: targetId })
+			.onConflictDoNothing()
+			.run();
+		for (const [from, to] of [
+			[viewerId, targetId],
+			[targetId, viewerId]
+		]) {
+			tx.delete(follows)
+				.where(and(eq(follows.followerId, from), eq(follows.followingId, to)))
+				.run();
+			tx.delete(likes)
+				.where(
+					and(
+						eq(likes.userId, from),
+						inArray(
+							likes.postId,
+							tx.select({ id: posts.id }).from(posts).where(eq(posts.userId, to))
+						)
+					)
+				)
+				.run();
+		}
+	});
+}
+
+export function reportContent(
+	db: DB,
+	reporterId: string,
+	input: { targetId: string; postId?: string; reason: string }
+) {
+	const { targetId, postId, reason } = input;
+	if (
+		reporterId === targetId ||
+		!getUser(db, targetId, reporterId) ||
+		(postId && getPost(db, reporterId, postId)?.user.id !== targetId)
+	)
+		throw new UserError('Content unavailable');
+	const recent = db
+		.select()
+		.from(reports)
+		.where(
+			and(
+				eq(reports.reporterId, reporterId),
+				gte(reports.createdAt, new Date(Date.now() - 3600000))
+			)
+		)
+		.all();
+	if (recent.some((r) => r.targetId === targetId && r.postId === (postId ?? null))) return null;
+	if (recent.length >= 20) throw new UserError('Too many reports. Please contact support.');
+	const id = randomUUID();
+	db.insert(reports).values({ id, reporterId, targetId, postId, reason }).run();
+	return id;
+}
+
+export async function deleteAccount(db: DB, viewerId: string, password: string) {
+	const credential = db
+		.select({ hash: account.password })
+		.from(account)
+		.where(and(eq(account.userId, viewerId), eq(account.providerId, 'credential')))
+		.get();
+	if (!credential?.hash || !(await verifyPassword({ hash: credential.hash, password })))
+		throw new UserError('Incorrect password');
+	return db.transaction((tx) => {
+		const keys = tx
+			.select({ images: posts.images })
+			.from(posts)
+			.where(eq(posts.userId, viewerId))
+			.all()
+			.flatMap((p) => p.images.map((i) => i.key));
+		const deleted = tx
+			.delete(user)
+			.where(eq(user.id, viewerId))
+			.returning({ image: user.image, email: user.email })
+			.get();
+		if (!deleted) throw new UserError('Account unavailable');
+		tx.delete(verification)
+			.where(or(eq(verification.value, viewerId), eq(verification.identifier, deleted.email)))
+			.run();
+		if (deleted.image) keys.push(deleted.image);
+		return keys;
+	});
 }
 
 const acceptedFollowingOf = (db: DB, viewerId: string) =>
@@ -76,7 +217,7 @@ function selectPosts(db: DB, viewerId: string, where: SQL | undefined, limit = L
 		})
 		.from(posts)
 		.innerJoin(user, eq(posts.userId, user.id))
-		.where(where)
+		.where(and(where, visibleUser(viewerId)))
 		.orderBy(desc(posts.createdAt))
 		.limit(limit)
 		.all() satisfies PostView[];
@@ -101,8 +242,8 @@ export function getPost(db: DB, viewerId: string, postId: string) {
 }
 
 /** A post anyone holding its share link may view, regardless of account privacy. */
-export function getSharedPost(db: DB, token: string) {
-	const [post] = selectPosts(db, '', eq(posts.shareToken, token), 1);
+export function getSharedPost(db: DB, token: string, viewerId = '') {
+	const [post] = selectPosts(db, viewerId, eq(posts.shareToken, token), 1);
 	return post ?? null;
 }
 
@@ -130,7 +271,11 @@ export function disableSharing(db: DB, viewerId: string, postId: string) {
 }
 
 export function getProfile(db: DB, viewerId: string, username: string) {
-	const profileUser = db.select(userColumns).from(user).where(eq(user.username, username)).get();
+	const profileUser = db
+		.select(userColumns)
+		.from(user)
+		.where(and(eq(user.username, username), visibleUser(viewerId)))
+		.get();
 	if (!profileUser) return null;
 	const isOwnProfile = profileUser.id === viewerId;
 	const follow = isOwnProfile
@@ -308,7 +453,7 @@ export function getBadgeCount(db: DB, viewerId: string) {
 
 export function followUser(db: DB, viewerId: string, targetId: string) {
 	if (viewerId === targetId) throw new UserError("You can't follow yourself");
-	const target = getUser(db, targetId);
+	const target = getUser(db, targetId, viewerId);
 	if (!target) throw new UserError('User not found');
 	db.insert(follows)
 		.values({
@@ -380,7 +525,7 @@ export function deletePost(db: DB, viewerId: string, postId: string) {
 	return post?.images.map((i) => i.key) ?? null;
 }
 
-export function searchUsers(db: DB, query: string) {
+export function searchUsers(db: DB, query: string, viewerId = '') {
 	const q = query.trim().toLowerCase();
 	if (!q) return [];
 	const pattern = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
@@ -388,7 +533,10 @@ export function searchUsers(db: DB, query: string) {
 		.select(userColumns)
 		.from(user)
 		.where(
-			sql`(lower(${user.username}) like ${pattern} escape '\\' or lower(${user.name}) like ${pattern} escape '\\')`
+			and(
+				visibleUser(viewerId),
+				sql`(lower(${user.username}) like ${pattern} escape '\\' or lower(${user.name}) like ${pattern} escape '\\')`
+			)
 		)
 		.orderBy(user.username)
 		.limit(20)

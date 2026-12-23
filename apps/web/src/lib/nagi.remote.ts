@@ -79,8 +79,7 @@ export const getFollowing = query(() => nagi.listFollowing(getDb(), requireQuery
 export const getActivity = query(() => nagi.getActivity(getDb(), requireQueryUserId()));
 
 export const searchUsers = query(z.string().max(LIMITS.search), (q) => {
-	requireQueryUserId();
-	return nagi.searchUsers(getDb(), q);
+	return nagi.searchUsers(getDb(), q, requireQueryUserId());
 });
 
 export const setLike = command(
