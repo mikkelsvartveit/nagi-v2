@@ -14,6 +14,7 @@ FROM node:24-slim
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000 \
+    BODY_SIZE_LIMIT=160M \
     DATABASE_URL=/data/nagi.db \
     UPLOADS_DIR=/data/uploads
 COPY --from=build /prod/node_modules ./node_modules

@@ -5,7 +5,12 @@ import { getDb } from '#lib/server/db/index.ts';
 import { MAX_POST_IMAGES, deleteMedia, savePostImage } from '#lib/server/media.ts';
 import { LIMITS, UserError, createPost, parseText } from '#lib/server/nagi.ts';
 import { emailFollowersAboutPost } from '#lib/server/post-email.ts';
-import { badRequest, getImageFiles, requireRequestUserId } from '#lib/server/uploads.ts';
+import {
+	badRequest,
+	getImageFiles,
+	readUpload,
+	requireRequestUserId
+} from '#lib/server/uploads.ts';
 import type { PostImage } from '#lib/types.ts';
 
 // Multipart endpoint (rather than a remote function) so the client can report upload progress.
@@ -13,8 +18,8 @@ export const POST: RequestHandler = async ({ request }) => {
 	const userId = await requireRequestUserId(request);
 	if (!userId) return badRequest('You must be signed in', 401);
 
-	const form = await request.formData().catch(() => null);
-	if (!form) return badRequest('Invalid form data');
+	const form = await readUpload(request);
+	if (form instanceof Response) return form;
 	const files = getImageFiles(form, 'images');
 	if (typeof files === 'string') return badRequest(files);
 	if (files.length === 0) return badRequest('At least one image is required');

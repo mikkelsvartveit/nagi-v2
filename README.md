@@ -57,6 +57,7 @@ Nagi is a single Node.js server with an SQLite database and images stored on dis
 | `DATABASE_URL`       | No       | Path to the SQLite database file. Defaults to `/data/nagi.db` in Docker and `data/nagi.db` otherwise.                                                                                      |
 | `UPLOADS_DIR`        | No       | Directory for uploaded images. Defaults to `/data/uploads` in Docker and `data/uploads` otherwise.                                                                                         |
 | `PORT`               | No       | Port the server listens on. Defaults to `3000`.                                                                                                                                            |
+| `BODY_SIZE_LIMIT`    | No       | Maximum request size. Use `160M` (the Docker default) for ten 15 MB photos plus multipart overhead. Set the reverse proxy's limit at least as high. |
 
 Without email, anyone can sign up with any address and there is no way to recover a forgotten password.
 
@@ -83,7 +84,7 @@ Requires Node.js 24+ and pnpm.
 ```bash
 pnpm install
 pnpm build
-BETTER_AUTH_URL=https://nagi.example.com BETTER_AUTH_SECRET=... pnpm start
+BODY_SIZE_LIMIT=160M BETTER_AUTH_URL=https://nagi.example.com BETTER_AUTH_SECRET=... pnpm start
 ```
 
 Run it from the repo root (or `apps/web`), since migrations are resolved automatically from `drizzle/`.

@@ -10,6 +10,17 @@ export function badRequest(error: string, status = 400) {
 	return Response.json({ error }, { status });
 }
 
+export async function readUpload(request: Request) {
+	try {
+		return await request.formData();
+	} catch (error) {
+		if (error instanceof Error && 'status' in error && error.status === 413) {
+			return badRequest('Upload too large. Try fewer or smaller photos.', 413);
+		}
+		return badRequest('Invalid form data');
+	}
+}
+
 /** Returns image files from a form field, or an error message. */
 export function getImageFiles(form: FormData, field: string): File[] | string {
 	const files = form.getAll(field).filter((v): v is File => v instanceof File);

@@ -3,14 +3,19 @@ import type { RequestHandler } from './$types';
 import { getDb } from '#lib/server/db/index.ts';
 import { deleteMedia, saveAvatar } from '#lib/server/media.ts';
 import { setAvatar } from '#lib/server/nagi.ts';
-import { badRequest, getImageFiles, requireRequestUserId } from '#lib/server/uploads.ts';
+import {
+	badRequest,
+	getImageFiles,
+	readUpload,
+	requireRequestUserId
+} from '#lib/server/uploads.ts';
 
 export const POST: RequestHandler = async ({ request }) => {
 	const userId = await requireRequestUserId(request);
 	if (!userId) return badRequest('You must be signed in', 401);
 
-	const form = await request.formData().catch(() => null);
-	if (!form) return badRequest('Invalid form data');
+	const form = await readUpload(request);
+	if (form instanceof Response) return form;
 	const files = getImageFiles(form, 'avatar');
 	if (typeof files === 'string') return badRequest(files);
 	if (files.length !== 1) return badRequest('Choose one image');
