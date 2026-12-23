@@ -41,6 +41,7 @@ struct CreatePostView: View {
                     }
 
                     if remainingSlots > 0 {
+                        let count = photos.count
                         PhotosPicker(
                             selection: $pickerItems,
                             maxSelectionCount: remainingSlots,
@@ -52,10 +53,10 @@ struct CreatePostView: View {
                                     .font(.title3)
                                     .foregroundStyle(NagiTheme.accent)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(photos.isEmpty ? "Add Photos" : "Add More Photos")
+                                    Text(count == 0 ? "Add Photos" : "Add More Photos")
                                         .font(.body.weight(.medium))
                                         .foregroundStyle(.primary)
-                                    Text("\(photos.count) of \(NagiConstants.maxPostImages) selected")
+                                    Text("\(count) of \(NagiConstants.maxPostImages) selected")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -193,7 +194,7 @@ struct CreatePostView: View {
 
                     Button {
                         withAnimation(.snappy(duration: 0.2)) {
-                            photos.remove(at: index)
+                            _ = photos.remove(at: index)
                         }
                     } label: {
                         Image(systemName: "xmark")

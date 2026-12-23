@@ -127,11 +127,12 @@ struct ProfileView: View {
 
     private func profileHeader(_ profile: MyProfile) -> some View {
         VStack(spacing: 14) {
+            let uploading = isUploadingAvatar
             PhotosPicker(selection: $avatarPickerItem, matching: .images) {
                 ZStack(alignment: .bottomTrailing) {
                     AvatarView(user: profile.user, size: 88)
                         .overlay {
-                            if isUploadingAvatar {
+                            if uploading {
                                 Circle()
                                     .fill(.black.opacity(0.45))
                                     .overlay(ProgressView().tint(.white))
@@ -400,6 +401,13 @@ struct SettingsSheet: View {
                     .pickerStyle(.segmented)
                 }
 
+                Section("Safety & Support") {
+                    NavigationLink("Blocked Accounts") { BlockedAccountsView() }
+                    Link("Privacy & Community Rules", destination: NagiSupport.policy)
+                    Link("nagi@mikkelsvartveit.com", destination: NagiSupport.email)
+                        .textSelection(.enabled)
+                }
+
                 Section("Account") {
                     LabeledContent("Server") {
                         Text(URL(string: app.serverURL)?.host ?? app.serverURL)
@@ -408,6 +416,11 @@ struct SettingsSheet: View {
 
                     Button("Sign Out", role: .destructive) {
                         confirmSignOut = true
+                    }
+                    NavigationLink {
+                        DeleteAccountView()
+                    } label: {
+                        Text("Delete Account").foregroundStyle(.red)
                     }
                 }
             }

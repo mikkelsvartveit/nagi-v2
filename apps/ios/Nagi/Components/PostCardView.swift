@@ -104,6 +104,8 @@ struct PostCardView: View {
                 }
                 .disabled(isDeleting)
                 .accessibilityLabel("Post options")
+            } else {
+                SafetyMenu(user: post.user, postId: post.id)
             }
         }
     }

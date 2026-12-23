@@ -3,7 +3,18 @@ import HTTPTypes
 import OpenAPIRuntime
 import OpenAPIURLSession
 
+public struct BlockedUser: Identifiable, Sendable {
+    public let id: String
+    public let username: String
+}
+
+public let reportReasons = Components.Schemas.ReportRequest.ReasonPayload.allCases.map(\.rawValue)
+
 public protocol NagiAPIClient: Sendable {
+    func deleteAccount(password: String) async throws
+    func reportContent(userId: String, postId: String?, reason: String) async throws
+    func setBlock(userId: String, blocked: Bool) async throws
+    func listBlocked() async throws -> [BlockedUser]
     func baseURL() async -> String
     func currentToken() async -> String?
     func updateConfiguration(baseURL: String?, token: String??) async
@@ -177,6 +188,47 @@ public actor LiveNagiClient: NagiAPIClient {
             return .unauthorized
         }
         return .message(message)
+    }
+
+    public func deleteAccount(password: String) async throws {
+        switch try await makeGeneratedClient().deleteAccount(body: .json(.init(password: password))) {
+        case .ok: return
+        case .badRequest(let bad): throw NagiError.message(try bad.body.json.error)
+        case .unauthorized: throw NagiError.unauthorized
+        default: throw NagiError.message("Could not delete your account. Contact support for help.")
+        }
+    }
+
+    public func reportContent(userId: String, postId: String?, reason: String) async throws {
+        guard let category = Components.Schemas.ReportRequest.ReasonPayload(rawValue: reason) else {
+            throw NagiError.message("Select a report reason.")
+        }
+        let body = Components.Schemas.ReportRequest(targetId: userId, postId: postId, reason: category)
+        switch try await makeGeneratedClient().reportContent(body: .json(body)) {
+        case .ok: return
+        case .badRequest(let bad): throw NagiError.message(try bad.body.json.error)
+        case .unauthorized: throw NagiError.unauthorized
+        default: throw NagiError.message("Report failed. Please contact support.")
+        }
+    }
+
+    public func setBlock(userId: String, blocked: Bool) async throws {
+        switch try await makeGeneratedClient().setBlock(
+            path: .init(userId: userId), body: .json(.init(blocked: blocked))
+        ) {
+        case .ok: return
+        case .badRequest(let bad): throw NagiError.message(try bad.body.json.error)
+        case .unauthorized: throw NagiError.unauthorized
+        default: throw NagiError.message("Could not update blocked accounts.")
+        }
+    }
+
+    public func listBlocked() async throws -> [BlockedUser] {
+        switch try await makeGeneratedClient().listBlocked() {
+        case .ok(let ok): return try ok.body.json.users.map { BlockedUser(id: $0.id, username: $0.username) }
+        case .unauthorized: throw NagiError.unauthorized
+        default: throw NagiError.message("Could not load blocked accounts.")
+        }
     }
 
     public func signIn(email: String, password: String) async throws -> AuthSession {
@@ -660,6 +712,7 @@ public actor LiveNagiClient: NagiAPIClient {
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
+        request.setValue(_baseURL, forHTTPHeaderField: "Origin")
         request.setValue(form.contentTypeHeader, forHTTPHeaderField: "Content-Type")
         request.setValue("Nagi-iOS/1.0", forHTTPHeaderField: "User-Agent")
         if let token = _token {
@@ -708,6 +761,7 @@ public actor LiveNagiClient: NagiAPIClient {
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
+        request.setValue(_baseURL, forHTTPHeaderField: "Origin")
         request.setValue(form.contentTypeHeader, forHTTPHeaderField: "Content-Type")
         request.setValue("Nagi-iOS/1.0", forHTTPHeaderField: "User-Agent")
         if let token = _token {

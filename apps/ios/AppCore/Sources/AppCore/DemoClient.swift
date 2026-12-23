@@ -18,6 +18,25 @@ public actor DemoNagiClient: NagiAPIClient {
     private var pendingFollowingIds: Set<String>
     private var followers: [UserSummary]
     private var customMedia: [String: Data] = [:]
+    private var blockedUsers: [BlockedUser] = []
+
+    public func deleteAccount(password: String) async throws {
+        throw NagiError.message("Demo accounts cannot be deleted.")
+    }
+
+    public func reportContent(userId: String, postId: String?, reason: String) async throws {
+        throw NagiError.message("Reports are disabled in the offline demo.")
+    }
+
+    public func listBlocked() -> [BlockedUser] { blockedUsers }
+
+    public func setBlock(userId: String, blocked: Bool) {
+        if blocked, let user = allUsers().first(where: { $0.id == userId }) {
+            blockedUsers.append(BlockedUser(id: userId, username: user.username))
+        } else if !blocked {
+            blockedUsers.removeAll { $0.id == userId }
+        }
+    }
 
     public init() {
         let mikkel = UserSummary(
@@ -170,7 +189,7 @@ public actor DemoNagiClient: NagiAPIClient {
     }
 
     public func listFeed() async throws -> [PostView] {
-        posts
+        posts.filter { post in !blockedUsers.contains { $0.id == post.user.id } }
     }
 
     public func getPost(id: String) async throws -> PostView {
@@ -407,6 +426,6 @@ public actor DemoNagiClient: NagiAPIClient {
     }
 
     private func allUsers() -> [UserSummary] {
-        [mikkel, astrid, soren, hana]
+        [mikkel, astrid, soren, hana].filter { user in !blockedUsers.contains { $0.id == user.id } }
     }
 }

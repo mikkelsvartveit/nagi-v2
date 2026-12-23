@@ -88,6 +88,13 @@ struct UserProfileView: View {
         .navigationTitle("@\(username)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        .toolbar {
+            if let profile, !profile.isOwnProfile {
+                ToolbarItem(placement: .topBarTrailing) {
+                    SafetyMenu(user: profile.profileUser)
+                }
+            }
+        }
         .task(id: username) {
             await loadProfile()
         }

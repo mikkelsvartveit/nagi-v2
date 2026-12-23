@@ -19,6 +19,7 @@ struct AuthView: View {
     @State private var errorMessage: String?
     @State private var verificationEmail: String?
     @State private var isServerSheetPresented = false
+    @State private var agreed = false
 
     @FocusState private var focusedField: Field?
 
@@ -123,6 +124,13 @@ struct AuthView: View {
                     }
                     .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
+                    if mode == .signUp {
+                        Toggle("I agree to the community rules. No harassment, hate or explicit content.", isOn: $agreed)
+                            .font(.subheadline)
+                    }
+                    Link("Privacy, Community Rules & Support", destination: NagiSupport.policy)
+                        .font(.subheadline)
+
                     if let errorMessage {
                         Label(errorMessage, systemImage: "exclamationmark.circle")
                             .font(.footnote)
@@ -194,7 +202,7 @@ struct AuthView: View {
         if mode == .signIn {
             return hasEmail && !password.isEmpty
         } else {
-            return !username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            return agreed && !username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 && hasEmail
                 && !password.isEmpty
                 && !confirmPassword.isEmpty
@@ -202,6 +210,7 @@ struct AuthView: View {
     }
 
     private func submit() async {
+        guard canSubmit, !isSubmitting else { return }
         errorMessage = nil
         focusedField = nil
 

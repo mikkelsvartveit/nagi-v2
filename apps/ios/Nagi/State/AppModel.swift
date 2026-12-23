@@ -49,6 +49,7 @@ final class AppModel {
 
     var selectedTab: MainTab = .feed
     var isSettingsPresented = false
+    var navigationReset = UUID()
 
     // Feed
     var feedPosts: [PostView] = []
@@ -142,10 +143,12 @@ final class AppModel {
 
     func setServerURL(_ raw: String) async {
         let normalized = NagiFormatters.normalizeBaseURL(raw)
+        guard normalized != serverURL else { return }
+        storage.saveToken(nil)
         serverURL = normalized
         storage.saveServerURL(normalized)
         imageCache.removeAllObjects()
-        await client.updateConfiguration(baseURL: normalized, token: nil)
+        await client.updateConfiguration(baseURL: normalized, token: .some(nil))
     }
 
     func setAppearance(_ mode: AppearanceMode) {
@@ -162,6 +165,12 @@ final class AppModel {
 
     func signOut() async {
         await client.signOut()
+        await clearSession()
+    }
+
+    func clearSession() async {
+        imageCache.removeAllObjects()
+        URLCache.shared.removeAllCachedResponses()
         storage.saveToken(nil)
         await client.updateConfiguration(baseURL: nil, token: .some(nil))
         viewer = nil
@@ -185,6 +194,18 @@ final class AppModel {
     }
 
     // MARK: - Feed
+
+    func block(_ user: UserSummary) async throws {
+        try await client.setBlock(userId: user.id, blocked: true)
+        feedPosts.removeAll { $0.user.id == user.id }
+        activity = nil
+        navigationReset = UUID()
+        statusMessage = "@\(user.username) is blocked. You can unblock them in Settings."
+        async let feed: Void = refreshFeed()
+        async let profile: Void = refreshMyProfile()
+        async let updates: Void = refreshActivity(markRead: false)
+        _ = await (feed, profile, updates)
+    }
 
     func refreshFeed() async {
         isFeedLoading = true

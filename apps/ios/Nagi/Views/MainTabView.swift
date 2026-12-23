@@ -30,6 +30,7 @@ struct MainTabView: View {
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        .id(app.navigationReset)
         .sheet(isPresented: $app.isSettingsPresented) {
             SettingsSheet()
         }
