@@ -116,7 +116,7 @@ struct PostCardView: View {
             ZStack {
                 TabView(selection: $currentPage) {
                     ForEach(Array(post.images.enumerated()), id: \.element.key) { index, image in
-                        NagiImageView(key: image.key, thumb: false, contentMode: .fit)
+                        NagiImageView(key: image.key, zoomable: true)
                             .frame(width: width, height: height)
                             .background(Color(.secondarySystemBackground))
                             .clipped()
@@ -124,6 +124,8 @@ struct PostCardView: View {
                             .onTapGesture(count: 2) {
                                 triggerDoubleTapLike()
                             }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("Photo \(index + 1) of \(post.images.count)")
                             .tag(index)
                     }
                 }

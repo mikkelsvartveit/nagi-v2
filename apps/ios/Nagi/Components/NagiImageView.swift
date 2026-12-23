@@ -7,6 +7,7 @@ struct NagiImageView: View {
     let key: String
     var thumb: Bool = false
     var contentMode: ContentMode = .fill
+    var zoomable = false
 
     @State private var image: UIImage?
     @State private var failed = false
@@ -16,10 +17,16 @@ struct NagiImageView: View {
             Color(.tertiarySystemFill)
 
             if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .aspectRatio(contentMode: contentMode)
-                    .transition(.opacity.animation(.easeIn(duration: 0.18)))
+                Group {
+                    if zoomable {
+                        InlineZoomPhoto(image: image)
+                    } else {
+                        Image(uiImage: image)
+                            .resizable()
+                            .aspectRatio(contentMode: contentMode)
+                    }
+                }
+                .transition(.opacity.animation(.easeIn(duration: 0.18)))
             } else if failed {
                 Image(systemName: "photo")
                     .font(.title3)
