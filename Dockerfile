@@ -22,6 +22,7 @@ COPY --from=build /prod/package.json ./package.json
 COPY --from=build /app/apps/web/build ./build
 COPY --from=build /app/apps/web/drizzle ./drizzle
 COPY --from=build /app/apps/web/moderate.mjs ./
+COPY --from=build /app/apps/web/server.mjs ./
 VOLUME /data
 EXPOSE 3000
-CMD ["node", "build"]
+CMD ["node", "server.mjs"]
