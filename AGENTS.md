@@ -24,6 +24,7 @@ Monorepo with pnpm workspaces:
   - `src/lib/server/password.ts` – verifies Better Auth's scrypt hashes plus bcrypt hashes of accounts imported from the legacy PocketBase app.
   - Client components import shared types from `#lib/types.ts`, never from `#lib/server/*`.
 - `apps/ios/` – Native SwiftUI iOS app (`@nagi/ios`) defined via XcodeGen (`project.yml`), importing the local `AppCore` SwiftPM package with Apple's `swift-openapi-generator` client, Keychain bearer token storage, and multipart uploads.
+- `apps/android/` – Native Jetpack Compose app (`@nagi/android`) with Navigation 3, a Gradle-generated Kotlin/Ktor OpenAPI client, Android Keystore session encryption and system photo picker uploads.
 - `packages/api-spec/` – Generated `openapi.json` contract shared between web and native clients.
 
 ## Commands
@@ -31,11 +32,12 @@ Monorepo with pnpm workspaces:
 - `pnpm dev` – web dev server on port 3017
 - `pnpm check` – `svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --tsgo`
 - `pnpm lint` / `pnpm format` – Prettier + ESLint (`@nagi/web`)
-- `pnpm test` – web (Vitest) and iOS (`AppCore`) tests
+- `pnpm test` – web (Vitest), iOS (`AppCore`) and Android unit tests
 - `pnpm build` / `pnpm start` – build and run the compiled Node server (`node build`)
 - `pnpm api:gen` – regenerate `packages/api-spec/openapi.json` and refresh native clients
 - `cd apps/ios && xcodegen generate` – regenerate `Nagi.xcodeproj` from `project.yml`
 - `pnpm --filter @nagi/ios test` / `pnpm --filter @nagi/ios build` – run `AppCore` Swift tests / build iOS Simulator app
+- `pnpm --filter @nagi/android test` / `pnpm --filter @nagi/android build` – run Kotlin tests / build the debug APK (JDK 17 or 21, Android SDK 36)
 
 ## Environment
 

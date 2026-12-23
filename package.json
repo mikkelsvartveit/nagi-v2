@@ -10,7 +10,7 @@
     "lint": "pnpm --filter @nagi/web lint",
     "format": "pnpm --filter @nagi/web format",
     "test": "pnpm -r test",
-    "api:gen": "pnpm --filter @nagi/web api:gen && pnpm --filter @nagi/ios gen",
+    "api:gen": "pnpm --filter @nagi/web api:gen && pnpm --filter @nagi/ios gen && pnpm --filter @nagi/android gen",
     "db:generate": "pnpm --filter @nagi/web db:generate",
     "db:migrate": "pnpm --filter @nagi/web db:migrate",
     "db:pull": "pnpm --filter @nagi/web db:pull",

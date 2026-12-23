@@ -1,0 +1,9 @@
+{
+  "name": "@nagi/android",
+  "private": true,
+  "scripts": {
+    "gen": "sh gradle.sh :app:openApiGenerate",
+    "build": "sh gradle.sh :app:assembleDebug",
+    "test": "sh gradle.sh :app:testDebugUnitTest"
+  }
+}

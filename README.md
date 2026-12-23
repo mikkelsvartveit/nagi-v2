@@ -12,7 +12,7 @@ pnpm install
 pnpm dev          # http://localhost:3017
 pnpm check        # svelte-check --tsgo
 pnpm lint         # prettier + eslint
-pnpm test         # web + iOS tests
+pnpm test         # web + iOS + Android tests
 pnpm api:gen      # regenerate packages/api-spec/openapi.json
 ```
 
@@ -28,6 +28,19 @@ open Nagi.xcodeproj           # run on simulator or device
 ```
 
 Pass `--demo` as a launch argument in Xcode to preview the app offline with sample photography.
+
+### Android app
+
+Open `apps/android/` in Android Studio, or set `JAVA_HOME` (JDK 17 or 21) and `ANDROID_HOME` (Android SDK 36) and run:
+
+```bash
+pnpm --filter @nagi/android test
+pnpm --filter @nagi/android build   # apps/android/app/build/outputs/apk/debug/app-debug.apk
+cd apps/android
+./gradlew :app:installDebug         # connected device or emulator, Android 8.0+
+```
+
+Gradle generates the Kotlin client from `packages/api-spec/openapi.json` before building. Tap `nagi.social` on the sign-in screen to choose a self-hosted HTTPS server. For a local debug build, run `adb reverse tcp:3017 tcp:3017` and use `http://localhost:3017`.
 
 ## Self-hosting
 

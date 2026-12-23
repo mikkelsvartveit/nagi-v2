@@ -166,6 +166,8 @@ importers:
 
   .: {}
 
+  apps/android: {}
+
   apps/ios: {}
 
   apps/web:
