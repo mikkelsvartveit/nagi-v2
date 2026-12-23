@@ -33,9 +33,6 @@ struct MainTabView: View {
         .sheet(isPresented: $app.isSettingsPresented) {
             SettingsSheet()
         }
-        .fullScreenCover(item: $app.lightbox) { presentation in
-            PhotoLightboxView(presentation: presentation)
-        }
         .alert(
             "Notice",
             isPresented: Binding(

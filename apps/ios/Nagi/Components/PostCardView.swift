@@ -124,12 +124,6 @@ struct PostCardView: View {
                             .onTapGesture(count: 2) {
                                 triggerDoubleTapLike()
                             }
-                            .onTapGesture(count: 1) {
-                                app.lightbox = LightboxPresentation(
-                                    images: post.images,
-                                    initialIndex: index
-                                )
-                            }
                             .tag(index)
                     }
                 }

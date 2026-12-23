@@ -29,12 +29,6 @@ enum FollowListKind: Hashable {
     case following
 }
 
-struct LightboxPresentation: Identifiable, Hashable {
-    let id = UUID()
-    let images: [PostImage]
-    let initialIndex: Int
-}
-
 @MainActor
 @Observable
 final class AppModel {
@@ -55,7 +49,6 @@ final class AppModel {
 
     var selectedTab: MainTab = .feed
     var isSettingsPresented = false
-    var lightbox: LightboxPresentation?
 
     // Feed
     var feedPosts: [PostView] = []
