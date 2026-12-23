@@ -39,8 +39,8 @@ android {
         applicationId = "social.nagi.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -64,6 +64,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("sh.calvin.reorderable:reorderable:3.1.0")
+    implementation("me.saket.telephoto:zoomable-peek-overlay:0.19.0")
     implementation("androidx.navigation3:navigation3-ui:1.0.0")
     implementation("androidx.navigation3:navigation3-runtime:1.0.0")
     implementation("io.coil-kt:coil-compose:2.7.0")

@@ -40,6 +40,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import me.saket.telephoto.zoomable.rememberZoomablePeekOverlayState
+import me.saket.telephoto.zoomable.zoomablePeekOverlay
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import social.nagi.api.models.PostView
@@ -114,7 +116,7 @@ fun Post(app: NagiModel, post: PostView) {
         Box(Modifier.fillMaxWidth().aspectRatio(ratio.coerceIn(.35f, 4f)).background(colors.surfaceVariant)) {
             HorizontalPager(pager, Modifier.fillMaxSize()) { index ->
                 AsyncImage(app.api.media(post.images[index].key), "Photo ${index + 1} by ${post.user.username}",
-                    Modifier.fillMaxSize().pointerInput(post.liked) {
+                    Modifier.fillMaxSize().zoomablePeekOverlay(rememberZoomablePeekOverlayState()).pointerInput(post.liked) {
                         detectTapGestures(onDoubleTap = {
                             heart = true
                             like(true)
